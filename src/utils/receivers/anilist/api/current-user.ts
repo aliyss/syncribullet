@@ -1,4 +1,4 @@
-import { axiosCache } from '~/utils/axios/cache';
+import { axiosLibraryCache } from '~/utils/axios/cache';
 
 import type { AnilistCurrentUser } from '../types/anilist/user';
 import type { AnilistUserSettings } from '../types/user-settings';
@@ -109,7 +109,7 @@ export const getAnilistCurrentUser = async <U extends AnilistCurrentUser>(
   }
 
   try {
-    const response = await axiosCache(ANILIST_BASE_URL, {
+    const response = await axiosLibraryCache(ANILIST_BASE_URL, {
       id: `anilist-currentUser-${userConfig.auth.access_token}`,
       method: 'POST',
       headers: {
@@ -121,6 +121,7 @@ export const getAnilistCurrentUser = async <U extends AnilistCurrentUser>(
         query: `query { Viewer { ${UserProfileQuery} } }`,
       },
       cache: {
+        methods: ['get', 'post'],
         ttl: 1000 * 60 * 20,
         interpretHeader: false,
         staleIfError: 1000 * 60 * 5,

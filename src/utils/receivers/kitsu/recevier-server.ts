@@ -1,18 +1,11 @@
-import { yearsToString } from '~/utils/helpers/date';
-import type {
-  PickByArrays,
-  RequireAtLeastOne,
-  Year,
-} from '~/utils/helpers/types';
-import { ManifestReceiverTypes } from '~/utils/manifest';
+import type { PickByArrays, RequireAtLeastOne } from '~/utils/helpers/generics';
 import { getMappingIdsHaglund } from '~/utils/mappings/haglund';
 import { ReceiverServer } from '~/utils/receiver/receiver-server';
 import { IDSources } from '~/utils/receiver/types/id';
 import type { IDs } from '~/utils/receiver/types/id';
-import { createIDCatalogString } from '~/utils/receiver/types/id';
 import type { ManifestCatalogExtraParametersOptions } from '~/utils/receiver/types/manifest-types';
-import type { MetaObject } from '~/utils/receiver/types/meta-object';
-import type { MetaPreviewObject } from '~/utils/receiver/types/meta-preview-object';
+import type { MetaObject } from '~/utils/receiver/types/stremio/meta-object';
+import type { MetaPreviewObject } from '~/utils/receiver/types/stremio/meta-preview-object';
 
 import { KitsuAddonServerReceiver } from '../kitsu-addon/receiver-server';
 import { getKitsuCurrentUser } from './api/current-user';
@@ -34,7 +27,8 @@ import {
   receiverTypeReverseMapping,
   syncIds,
 } from './constants';
-import { buildLibraryObjectUserDescription } from './meta/description';
+import { buildKitsuMetaObject } from './meta/meta-object';
+import { buildKitsuMetaPreview } from './meta/preview-object';
 import type { KitsuCatalogStatus } from './types/catalog/catalog-status';
 import type { KitsuCatalogType } from './types/catalog/catalog-type';
 import type { KitsuAnimeEntry } from './types/kitsu/anime-entry';
@@ -58,6 +52,7 @@ export class KitsuServerReceiver extends ReceiverServer<KitsuMCIT> {
   defaultLiveSyncTypes = defaultLiveSyncTypes;
 
   kitsuAddonServerReceiver: KitsuAddonServerReceiver;
+  protected usesPlayerProgress = true;
 
   constructor() {
     super();
@@ -82,9 +77,6 @@ export class KitsuServerReceiver extends ReceiverServer<KitsuMCIT> {
 
   async _convertPreviewObjectToMetaPreviewObject(
     object: KitsuLibraryEntry,
-    // oldType: KitsuMCIT['receiverCatalogType'],
-    // options?: ManifestCatalogExtraParametersOptions,
-    // index?: number,
   ): Promise<MetaPreviewObject> {
     const newIds = {
       'kitsu-nsfw': object.meta.attributes.nsfw ? object.meta.id : undefined,
@@ -92,74 +84,11 @@ export class KitsuServerReceiver extends ReceiverServer<KitsuMCIT> {
       ...(await this.getMappingIds(object.meta.id.toString(), IDSources.KITSU)),
     } as RequireAtLeastOne<IDs>;
 
-    const manifestCatalogType =
-      object.meta.attributes.showType.toUpperCase() === 'MOVIE' ||
-      (object.meta.attributes.nsfw &&
-        object.meta.attributes.showType.toUpperCase() === 'OVA')
-        ? ManifestReceiverTypes.MOVIE
-        : ManifestReceiverTypes.SERIES;
-
-    const id = createIDCatalogString(newIds, true);
-
-    if (!id) {
-      throw new Error('No ID found!');
-    }
-
-    const meta: MetaObject | undefined = {
-      id,
-      name:
-        object.meta.attributes.titles.en ??
-        object.meta.attributes.titles.en_us ??
-        object.meta.attributes.titles.en_jp ??
-        object.meta.attributes.titles.ja_jp ??
-        'Unknown Title',
-      type: manifestCatalogType,
-      logo: newIds.imdb
-        ? `https://images.metahub.space/logo/medium/${newIds.imdb}/img`
-        : undefined,
-      releaseInfo: yearsToString(
-        object.meta.attributes.startDate?.split('-')[0] as any,
-        object.meta.attributes.endDate?.split('-')[0] as any,
-      ) as any,
-      poster:
-        object.meta.attributes.posterImage.medium ??
-        object.meta.attributes.posterImage.large ??
-        object.meta.attributes.posterImage.original,
-      background:
-        object.meta.attributes.coverImage?.original ??
-        object.meta.attributes.coverImage?.large ??
-        object.meta.attributes.posterImage.original,
-      genres: object.genres || [],
-      imdbRating: (
-        Math.round(parseFloat(object.meta.attributes.averageRating || '0')) / 10
-      ).toString(),
-      description: buildLibraryObjectUserDescription(object),
-    } satisfies MetaObject;
-
-    return {
-      id: meta.id,
-      type: meta.type,
-      releaseInfo: meta.releaseInfo as Year,
-      name: meta.name,
-      logo: meta.logo,
-      background: meta.background,
-      poster: meta.poster,
-      posterShape: meta.posterShape,
-      imdbRating: meta.imdbRating,
-      links: meta.links,
-      genres: meta.genres,
-      description: meta.description,
-      trailers: meta.trailers,
-    };
+    return buildKitsuMetaPreview(object, newIds);
   }
 
   async _convertObjectToMetaObject(
     object: KitsuAnimeEntry,
-    // oldIds:
-    //   | PickByArrays<IDs, DeepWriteable<KitsuServerReceiver['internalIds']>>
-    //   | undefined,
-    // oldType: KitsuCatalogType,
-    // potentialType: ManifestReceiverTypes,
   ): Promise<MetaObject> {
     const newIds = {
       'kitsu-nsfw': object.attributes.nsfw ? object.id : undefined,
@@ -167,88 +96,7 @@ export class KitsuServerReceiver extends ReceiverServer<KitsuMCIT> {
       ...(await this.getMappingIds(object.id.toString(), IDSources.KITSU)),
     } as RequireAtLeastOne<IDs>;
 
-    const manifestCatalogType =
-      object.attributes.showType.toUpperCase() === 'MOVIE' ||
-      (object.attributes.nsfw &&
-        object.attributes.showType.toUpperCase() === 'OVA')
-        ? ManifestReceiverTypes.MOVIE
-        : ManifestReceiverTypes.SERIES;
-
-    const id = createIDCatalogString(newIds, false);
-
-    if (!id) {
-      throw new Error('No ID found!');
-    }
-
-    const meta: MetaObject | undefined = {
-      id: object.attributes.slug || id,
-      name:
-        object.attributes.titles.en_jp ??
-        object.attributes.titles.en ??
-        object.attributes.titles.en_us ??
-        object.attributes.titles.ja_jp ??
-        'Unknown Title',
-      type: manifestCatalogType,
-      logo: newIds.imdb
-        ? `https://images.metahub.space/logo/medium/${newIds.imdb}/img`
-        : undefined,
-      releaseInfo: yearsToString(
-        object.attributes.startDate?.split('-')[0] as any,
-        object.attributes.endDate?.split('-')[0] as any,
-      ) as any,
-      background:
-        object.attributes.coverImage?.original ??
-        object.attributes.coverImage?.large ??
-        object.attributes.posterImage.original,
-      poster:
-        object.attributes.posterImage.medium ??
-        object.attributes.posterImage.large ??
-        object.attributes.posterImage.original,
-      genres: object.genres || [],
-      videos: object.episodes?.map(
-        (episode) =>
-          ({
-            id: object.attributes.nsfw
-              ? (object.episodes?.length || 1) <= 1
-                ? `${object.attributes.slug}`
-                : `${object.attributes.slug}-${episode.attributes.number}`
-              : `${id}:${episode.attributes.number}`,
-            title:
-              (episode.attributes.titles?.en_jp ??
-                episode.attributes.titles?.en ??
-                episode.attributes.titles?.en_us ??
-                episode.attributes.titles?.ja_jp ??
-                episode.attributes.canonicalTitle ??
-                object.attributes.titles.en_jp ??
-                object.attributes.titles.en ??
-                object.attributes.titles.en_us ??
-                object.attributes.titles.ja_jp ??
-                'Unknown Title') +
-              ' Ep.' +
-              episode.attributes.number,
-            season: episode.attributes.seasonNumber || 1,
-            episode:
-              episode.attributes.relativeNumber ??
-              episode.attributes.number ??
-              1,
-            released: episode.attributes.airdate
-              ? new Date(episode.attributes.airdate).toISOString()
-              : new Date(
-                  object.attributes.startDate || episode.attributes.createdAt,
-                ).toISOString(),
-            thumbnail:
-              episode.attributes.thumbnail?.original ??
-              object.attributes.posterImage.original,
-            overview: episode.attributes.description,
-          }) as any,
-      ),
-      imdbRating: (
-        Math.round(parseFloat(object.attributes.averageRating || '0')) / 10
-      ).toString(),
-      description: object.attributes.description,
-    } satisfies MetaObject;
-
-    return meta;
+    return buildKitsuMetaObject(object, newIds);
   }
 
   async _getMetaPreviews(
@@ -333,7 +181,8 @@ export class KitsuServerReceiver extends ReceiverServer<KitsuMCIT> {
       };
     } else if (
       status === 'current' &&
-      (ids.count?.episode || 1) >= animeEpisodeCount &&
+      ids.count &&
+      ids.count.episode >= animeEpisodeCount &&
       anime?.status === 'finished'
     ) {
       status = 'completed';

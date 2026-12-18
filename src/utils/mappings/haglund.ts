@@ -1,5 +1,5 @@
 import { axiosCache } from '~/utils/axios/cache';
-import type { RequireAtLeastOne } from '~/utils/helpers/types';
+import type { RequireAtLeastOne } from '~/utils/helpers/generics';
 import type { IDs } from '~/utils/receiver/types/id';
 import { IDSources } from '~/utils/receiver/types/id';
 
@@ -8,8 +8,9 @@ export async function getMappingIdsHaglund(
   source: IDSources,
 ): Promise<RequireAtLeastOne<IDs>> {
   try {
+    const sourceParam = source === IDSources.MAL ? 'myanimelist' : source;
     const response = await axiosCache(
-      `https://arm.haglund.dev/api/v2/ids?source=${source}&id=${id}&include=anilist,kitsu,myanimelist,imdb`,
+      `https://arm.haglund.dev/api/v2/ids?source=${sourceParam}&id=${id}&include=anilist,kitsu,myanimelist,imdb`,
       {
         id: `haglund-mappings-${id}-${source}`,
         method: 'GET',
@@ -50,10 +51,9 @@ export async function getMappingIdsHaglund(
   }
 }
 
-export async function getMappingIdsHaglundIMDB(
+export async function getMappingsHaglundIMDB(
   id: string,
-  season: number | undefined,
-): Promise<RequireAtLeastOne<IDs>> {
+): Promise<RequireAtLeastOne<IDs>[]> {
   try {
     const response = await axiosCache(
       `https://arm.haglund.dev/api/v2/imdb?id=${id}&include=anilist,kitsu,myanimelist,imdb`,
@@ -68,37 +68,47 @@ export async function getMappingIdsHaglundIMDB(
       },
     );
     const haglundIds = (await response.data) as Record<string, string>[];
-    let haglundSeason = {} as Record<string, string>;
-    if (season && haglundIds.length >= 1 && haglundIds[season - 1]) {
-      haglundSeason = haglundIds[season - 1];
-    } else if (!season && haglundIds.length >= 1) {
-      haglundSeason = haglundIds[0];
-    }
-    const ids = {} as RequireAtLeastOne<IDs>;
-    for (const key in haglundSeason) {
-      if (!haglundSeason[key]) {
-        continue;
+    return haglundIds.map((haglundSeason) => {
+      const ids = {} as RequireAtLeastOne<IDs>;
+      for (const key in haglundSeason) {
+        if (!haglundSeason[key]) {
+          continue;
+        }
+        switch (key) {
+          case 'anilist':
+            ids.anilist = parseInt(haglundSeason[key]);
+            break;
+          case 'kitsu':
+            ids.kitsu = parseInt(haglundSeason[key]);
+            break;
+          case 'myanimelist':
+            ids.mal = parseInt(haglundSeason[key]);
+            break;
+          case 'imdb':
+            ids.imdb = haglundSeason[key];
+            break;
+          default:
+            break;
+        }
       }
-      switch (key) {
-        case 'anilist':
-          ids.anilist = parseInt(haglundSeason[key]);
-          break;
-        case 'kitsu':
-          ids.kitsu = parseInt(haglundSeason[key]);
-          break;
-        case 'myanimelist':
-          ids.mal = parseInt(haglundSeason[key]);
-          break;
-        case 'imdb':
-          ids.imdb = haglundSeason[key];
-          break;
-        default:
-          break;
-      }
-    }
-    return ids;
+      return ids;
+    });
   } catch (e) {
     console.log(e);
     throw new Error('Failed to fetch ids from Haglund API!');
   }
+}
+
+export async function getMappingIdsHaglundIMDB(
+  id: string,
+  season: number | undefined,
+): Promise<RequireAtLeastOne<IDs>> {
+  const haglundIds = await getMappingsHaglundIMDB(id);
+  if (season && haglundIds.length >= 1 && haglundIds[season - 1]) {
+    return haglundIds[season - 1];
+  }
+  if (haglundIds.length >= 1) {
+    return haglundIds[0];
+  }
+  return {} as RequireAtLeastOne<IDs>;
 }

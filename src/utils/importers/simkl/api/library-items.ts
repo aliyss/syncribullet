@@ -1,5 +1,6 @@
 import { axiosSessionCache } from '~/utils/axios/client-cache';
 import { createSimklHeaders } from '~/utils/receivers/simkl/api/headers';
+import { createSimklUrl } from '~/utils/receivers/simkl/api/url';
 import type {
   SimklLibrary,
   SimklLibraryListEntry,
@@ -15,15 +16,14 @@ export async function getSimklLibraryItems(
     throw new Error('No auth provided');
   }
 
-  let url = `https://api.simkl.com/sync/all-items/`;
-  if (dateFrom) {
-    url += `?date_from=${dateFrom}`;
-  }
+  const url = createSimklUrl('/sync/all-items/', auth.client_id, {
+    date_from: dateFrom,
+  });
 
   const response = await axiosSessionCache()<SimklLibrary>(url, {
-    id: `simkl-library-items-${dateFrom}`,
+    id: `simkl-library-items-${dateFrom ?? ''}-${auth.access_token}`,
     method: 'GET',
-    headers: createSimklHeaders(auth),
+    headers: createSimklHeaders({ access_token: auth.access_token }),
     cache: {
       ttl: 1000 * 60 * 20,
       interpretHeader: false,

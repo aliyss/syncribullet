@@ -1,11 +1,10 @@
 import { ReceiverClient } from '~/utils/receiver/receiver-client';
 
+import { defaultCatalogs, manifestCatalogItems } from './catalog-items';
 import {
-  defaultCatalogs,
   defaultImportCatalogs,
   defaultLiveSyncTypes,
   liveSyncTypes,
-  manifestCatalogItems,
   receiverInfo,
   receiverTypeMapping,
   receiverTypeReverseMapping,

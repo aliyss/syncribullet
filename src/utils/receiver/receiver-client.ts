@@ -1,4 +1,4 @@
-import { buildUserConfigBuildFromUserConfigBuildMinifiedStringClients } from '../config/buildReceiversFromUrl';
+import { buildUserConfigBuildFromUserConfigBuildMinifiedStringClients } from '../config/build-receivers-from-url';
 import { Receiver } from './receiver';
 import type { ReceiverMCITypes } from './types/receivers';
 

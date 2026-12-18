@@ -2,6 +2,10 @@
 syncribullet is a Stremio Addon that synchronizes your watchlist with other services.
 
 > [!NOTE]
+> - (2026.12.18) Added Library Sync across all connected services, including Stremio as a writable target.<br />
+>       - Compare, sync, and re-check connected libraries from one table.
+>       - Choose the conflict lead: source, newest update, or highest progress.
+>       - Filter rows by All, Changes, In sync, or Can't sync.
 > - (2025.05.24) Added import sync for Simkl!<br />
 >       - No clean error handling yet, open up a PR to help out.<br />
 >       - Also delete cache if you want to rerun it from scratch.<br />
@@ -45,6 +49,7 @@ Currently the addon synchronizes with following services:
 - Kitsu
 - MDBList (implemented by @cgarst)
 - Simkl
+- Stremio (writable sync target)
 - TVTime
 
 I plan on adding the following in the very near future:
@@ -72,6 +77,7 @@ Dynamic Sync is when an item in the _Senders_ is updated, that it get's reflecte
 - [X] Dynamic Sync from Stremio to Simkl
 - [ ] Dynamic Sync from Stremio to Trakt (Already native Support use that)
 - [X] Dynamic Sync from Stremio to TVTime
+- [X] Write missing items and updates to Stremio
 
 ### Import Sync
 Import Sync is theoretically a one-time action where the whole library get's synchronised from the _Senders_ to the _Receivers_ and vice-versa. But the plan is, that this can be run multiple times without wierd issues.
@@ -84,13 +90,30 @@ Import Sync is theoretically a one-time action where the whole library get's syn
 - [ ] Import Sync from Stremio to Trakt (Alternative until tested: [trakt-stremio-import](https://github.com/aliyss/trakt-stremio-import))
 - [ ] Import Sync from Stremio to TVTime
 
-### Advanced Sync
-Advanced Sync is when the theoretical _Receivers_ share their data between each other, validating and keeping each other in sync.
+### Library Sync
+Library Sync compares all connected services together. It shows the merged library in one table and writes missing items and supported updates to every service.
 
-- [ ] Sync between all Receivers
+- Compare an item across all connected services at once.
+- Write missing items, statuses, and progress updates to supported services.
+- Use Stremio as a sync target with a Stremio auth key.
+- Choose the conflict lead:
+    - `source`: use the selected service as the lead.
+    - `updated`: use the item with the newest update time.
+    - `progress`: use the item with the highest progress.
+- Filter the table by All, Changes, In sync, or Can't sync. The default filter is Changes.
+- Unsupported items show `Can't sync` and stay out of sync counts and runs.
+- Stremio-only rows with the same title merge into the matching row for display and comparison.
+- The sync progress bar shows the sync log.
+- Stremio wins over other services only when another service does not have the item.
+
+### Advanced Sync
+Advanced Sync shares data between the _Receivers_, validates it, and keeps supported services in sync.
+
+- [X] Sync between AniList, Kitsu, MDBList, Simkl, and Stremio
+- [ ] Sync TVTime library changes (add, remove, and unwatch)
 
 ### Two-Way Sync
-Of course I'm going for the two-way sync. However this is harder than it actually seems at the moment. Due to not knowing what the prefered sync order is. And currently in discussion with Stremio to implement a way to have addons receive events for syncing.
+Library Sync now compares supported libraries in both directions and converges changes after you run Compare and Sync again. Some service-specific actions remain unsupported and are marked `Can't sync` in the table.
 
 ### Catalogs
 Stremio Catalog Support, self explanatory if you are using stremio.
@@ -148,6 +171,13 @@ Instead of _Start_. Use the following. This will allow you to see the changes li
 
 ```bash
 npm run start:dev
+```
+
+Run the project checks with:
+
+```bash
+npm run build.types
+npm run test:meta
 ```
 
 ## Known Issues

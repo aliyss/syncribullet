@@ -1,10 +1,9 @@
-import { exists } from '../helpers/array';
-import { ManifestReceiverTypes } from '../manifest';
 import type { ReceiverClient } from '../receiver/receiver-client';
-import { compareIDs, testMaybeAnime } from '../receiver/types/id';
 import type { IDs } from '../receiver/types/id';
 import type { ReceiverMCITypes } from '../receiver/types/receivers';
 import type { UserSettings as ReceiverUserSettings } from '../receiver/types/user-settings/settings';
+import { filterLibraryUncalculatedDiff } from './filter-library-diff';
+import { sortLibraryDiff } from './sort-library-diff';
 import type {
   AllImporters,
   ImporterMCITypes,
@@ -148,88 +147,7 @@ export abstract class Importer<
       diff2Item?: ImportCatalogDataUncalculated<[]>;
     }[]
   > {
-    const adjusted = libraryDiff1.map((item1) => {
-      const libraryDiff2Item = libraryDiff2.find((item2) =>
-        compareIDs(item1.id, item2.id),
-      );
-      if (!libraryDiff2Item) {
-        return {
-          diffItem: {
-            ...item1,
-            info: {
-              ...item1.info,
-              maybeAnime: testMaybeAnime({
-                ...item1.id,
-              }),
-            },
-          },
-        };
-      }
-      if (libraryDiff2Item.metadata.modified > item1.metadata.modified) {
-        return undefined;
-      }
-      if (
-        libraryDiff2Item.filterPrecalculatedValues.moviesStateFlaggedWatched
-      ) {
-        return undefined;
-      }
-      if (
-        libraryDiff2Item.filterPrecalculatedValues.seriesStateFlaggedWatched
-      ) {
-        return undefined;
-      }
-
-      const seriesInfo = item1.info.series;
-      const fullSeriesInfo =
-        item1.info.seriesFullCount ?? libraryDiff2Item.info.seriesFullCount;
-
-      return {
-        diffItem: {
-          ...item1,
-          id: {
-            ...item1.id,
-            ...libraryDiff2Item.id,
-          },
-          info: {
-            id: libraryDiff2Item.info.id || item1.info.id,
-            name: libraryDiff2Item.info.name || item1.info.name,
-            type: libraryDiff2Item.info.type || item1.info.type,
-            currentLibrary: libraryDiff2Item.info.currentLibrary,
-            maybeAnime:
-              item1.info.maybeAnime ??
-              libraryDiff2Item.info.maybeAnime ??
-              testMaybeAnime({
-                ...item1.id,
-                ...libraryDiff2Item.id,
-              }),
-            series: seriesInfo,
-            seriesFullCount: fullSeriesInfo,
-            posterUrl: item1.info.posterUrl || libraryDiff2Item.info.posterUrl,
-            state: {
-              importer: item1.info.state,
-              mappedItem: libraryDiff2Item,
-            },
-          },
-          filterPrecalculatedValues: {
-            ...item1.filterPrecalculatedValues,
-            moviesStateFlaggedDropped:
-              libraryDiff2Item.filterPrecalculatedValues
-                .seriesStateFlaggedDropped ??
-              item1.filterPrecalculatedValues.moviesStateFlaggedDropped,
-            seriesStateFlaggedDropped:
-              libraryDiff2Item.filterPrecalculatedValues
-                .seriesStateFlaggedDropped ??
-              item1.filterPrecalculatedValues.seriesStateFlaggedDropped,
-            seriesStateFlaggedOnHold:
-              libraryDiff2Item.filterPrecalculatedValues
-                .seriesStateFlaggedOnHold ??
-              item1.filterPrecalculatedValues.seriesStateFlaggedOnHold,
-          },
-        },
-        diff2Item: libraryDiff2Item,
-      };
-    });
-    return adjusted.filter(exists);
+    return filterLibraryUncalculatedDiff<MCIT>(libraryDiff1, libraryDiff2);
   }
 
   async sortLibraryDiff<RCIT extends ReceiverMCITypes>(
@@ -240,120 +158,6 @@ export abstract class Importer<
     settings: Readonly<ImportCatalogs<RCIT, ImporterMCITypes>[]>,
     receiver: ReceiverClient<RCIT>,
   ): Promise<ImportCatalogsParsed<RCIT, MCIT>[]> {
-    const catalogs = receiver.manifestCatalogItems;
-    const hasAnimeCatalogs = catalogs.some(
-      (x) => x.type === ManifestReceiverTypes.ANIME,
-    );
-    return settings
-      .filter((setting) => !!setting.value)
-      .map((setting) => {
-        const catalog = catalogs.find((x) => x.id === setting.id);
-
-        return {
-          id: setting.id,
-          items: libraryDiff.filter((diff) => {
-            const item = diff.diffItem;
-            if (item.info.type === 'movie') {
-              if (
-                item.filterPrecalculatedValues.moviesStateFlaggedWatched ===
-                  setting.filters?.moviesStateFlaggedWatched &&
-                item.filterPrecalculatedValues.moviesStateFlaggedUnwatched ===
-                  setting.filters.moviesStateFlaggedUnwatched &&
-                item.filterPrecalculatedValues.moviesStateFlaggedDropped ===
-                  setting.filters.moviesStateFlaggedDropped &&
-                (item.info.maybeAnime && hasAnimeCatalogs
-                  ? catalog?.type === ManifestReceiverTypes.ANIME
-                  : catalog?.type === item.info.type) &&
-                setting.filters.supportsTypes.includes(item.info.type)
-              ) {
-                return true;
-              }
-            }
-            if (item.info.type === 'series') {
-              if (
-                setting.filters
-                  ?.seriesPreferStateFlaggedWatchedOverWatchCount === false
-              ) {
-                const seriesInfo = item.info.series;
-                const fullSeriesInfo = item.info.seriesFullCount;
-
-                let flagSeriesStateFlaggedWatched =
-                  item.filterPrecalculatedValues.seriesStateFlaggedWatched;
-                let flagSeriesStateFlaggedUnwatched =
-                  item.filterPrecalculatedValues.seriesStateFlaggedUnwatched;
-                let flagSeriesStateHasWatchCount =
-                  item.filterPrecalculatedValues.seriesStateHasWatchCount;
-
-                if (
-                  seriesInfo &&
-                  fullSeriesInfo &&
-                  !(
-                    !flagSeriesStateFlaggedWatched &&
-                    flagSeriesStateFlaggedUnwatched &&
-                    flagSeriesStateHasWatchCount
-                  )
-                ) {
-                  if (
-                    seriesInfo.season === fullSeriesInfo.season ||
-                    (seriesInfo.season || 1) <= (fullSeriesInfo.season || 1)
-                  ) {
-                    if (seriesInfo.episode < fullSeriesInfo.episode) {
-                      flagSeriesStateFlaggedWatched = false;
-                      flagSeriesStateFlaggedUnwatched = true;
-                      flagSeriesStateHasWatchCount = true;
-                    } else if (
-                      (seriesInfo.season || 1) ===
-                        (fullSeriesInfo.season || 1) &&
-                      seriesInfo.episode >= fullSeriesInfo.episode
-                    ) {
-                      flagSeriesStateFlaggedWatched = true;
-                      flagSeriesStateFlaggedUnwatched = false;
-                    }
-                  }
-                }
-                item.filterPrecalculatedValues.seriesStateFlaggedWatched =
-                  flagSeriesStateFlaggedWatched;
-                item.filterPrecalculatedValues.seriesStateFlaggedUnwatched =
-                  flagSeriesStateFlaggedUnwatched;
-                item.filterPrecalculatedValues.seriesStateHasWatchCount =
-                  flagSeriesStateHasWatchCount;
-              }
-
-              if (
-                item.filterPrecalculatedValues.seriesStateFlaggedWatched ===
-                  setting.filters?.seriesStateFlaggedWatched &&
-                item.filterPrecalculatedValues.seriesStateFlaggedUnwatched ===
-                  setting.filters.seriesStateFlaggedUnwatched &&
-                item.filterPrecalculatedValues.seriesStateFlaggedDropped ===
-                  setting.filters.seriesStateFlaggedDropped &&
-                item.filterPrecalculatedValues.seriesStateFlaggedOnHold ===
-                  setting.filters.seriesStateFlaggedOnHold &&
-                item.filterPrecalculatedValues.seriesStateHasWatchCount ===
-                  setting.filters.seriesStateHasWatchCount &&
-                (item.info.maybeAnime && hasAnimeCatalogs
-                  ? catalog?.type === ManifestReceiverTypes.ANIME
-                  : catalog?.type === item.info.type) &&
-                setting.filters.supportsTypes.includes(item.info.type)
-              ) {
-                if (
-                  item.info.series &&
-                  diff.diff2Item?.info.series &&
-                  (item.info.series.season || 1) ===
-                    (diff.diff2Item.info.series.season || 1) &&
-                  item.info.series.episode ===
-                    diff.diff2Item.info.series.episode &&
-                  item.info.currentLibrary &&
-                  item.info.currentLibrary ===
-                    receiver.getManifestCatalogIdParsed(setting.id)[2]
-                ) {
-                  return false;
-                }
-                return true;
-              }
-            }
-            return false;
-          }),
-        };
-      });
+    return sortLibraryDiff<RCIT, MCIT>(libraryDiff, settings, receiver);
   }
 }

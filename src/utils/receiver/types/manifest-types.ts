@@ -1,4 +1,4 @@
-import type { EnumMapping } from '~/utils/helpers/types';
+import type { EnumMapping } from '~/utils/helpers/generics';
 import type {
   ManifestCatalogExtraParameters,
   ManifestReceiverTypes,

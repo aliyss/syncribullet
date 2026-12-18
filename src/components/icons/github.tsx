@@ -1,6 +1,9 @@
-import type { QwikIntrinsicElements } from '@builder.io/qwik';
+import type { JSXOutput, QwikIntrinsicElements } from '@builder.io/qwik';
 
-export function GithubIcon(props: QwikIntrinsicElements['svg'], key: string) {
+export function GithubIcon(
+  props: QwikIntrinsicElements['svg'],
+  key: string,
+): JSXOutput {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

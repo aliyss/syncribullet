@@ -17,7 +17,7 @@ import type { TVTimeMCIT } from './types/manifest';
 
 export const receiverInfo: ReceiverInfo<Receivers.TVTIME> = {
   id: Receivers.TVTIME,
-  icon: 'https://api.iconify.design/simple-icons:tvtime.svg?color=%23FFFFFF',
+  icon: '/icons/tvtime.svg',
   text: 'TVTime',
   backgroundColour: 'bg-[#ffd400]/60',
   borderColour: 'border-[#ffd400]',

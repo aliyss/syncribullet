@@ -2,29 +2,31 @@ import { component$, useVisibleTask$ } from '@builder.io/qwik';
 import { server$, useNavigate } from '@builder.io/qwik-city';
 
 import { preauthString } from '~/utils/auth/preauth';
+import { pollSimklCode } from '~/utils/auth/simkl';
 import { SimklClientReceiver } from '~/utils/receivers/simkl/recevier-client';
 import type { SimklPreAuth } from '~/utils/receivers/simkl/types/auth';
 
 export const validateCode = server$(async function (
+  flow: 'v1' | 'v2',
   code: string,
   client_id?: string,
+  device_code?: string,
 ) {
   if (!client_id) {
     client_id = this.env.get('PRIVATE_SIMKL_CLIENT_ID');
   }
   if (!client_id) {
-    return;
+    return null;
   }
   try {
-    const data = await fetch(
-      `https://api.simkl.com/oauth/pin/${code}?client_id=${client_id}`,
-    );
-    return {
-      ...(await data.json()),
-      client_id,
-    };
+    return await pollSimklCode({
+      flow,
+      clientId: client_id,
+      userCode: code,
+      deviceCode: device_code,
+    });
   } catch {
-    return;
+    return null;
   }
 });
 
@@ -49,54 +51,22 @@ export default component$(() => {
       throw new Error('No PreAuth for simkl.');
     }
 
-    let result = null;
-    if (parsedPreAuth.client_id) {
-      try {
-        const response = await fetch(
-          `https://api.simkl.com/oauth/pin/${parsedPreAuth.code}?client_id=${parsedPreAuth.client_id}`,
-        );
-        result = await response.json();
-      } catch (e) {
-        console.error(e);
-        throw new Error(
-          `Couldn't validate simkl pin with client_id: ${parsedPreAuth.client_id}`,
-        );
-      }
-    } else {
-      try {
-        const response = await validateCode(parsedPreAuth.code);
-        if (!response || response.error) {
-          throw new Error('Something bad happened!');
-        }
-        result = response;
-        parsedPreAuth.client_id = result.client_id;
-      } catch (e) {
-        console.error(e);
-        throw new Error(
-          `Couldn't validate simkl code with client_id: ${parsedPreAuth.client_id} and code: ${parsedPreAuth.code}`,
-        );
-      }
+    const userCode = parsedPreAuth.user_code ?? parsedPreAuth.code;
+    if (!parsedPreAuth.client_id || !userCode) {
+      throw new Error('No Client Id or Code found for simkl.');
     }
 
-    if (!parsedPreAuth.client_id) {
-      throw new Error('No Client Id found for simkl.');
-    }
-
-    if (!result) {
-      throw new Error('No result from simkl.');
-    }
-
-    if (!result.access_token) {
+    const result = await validateCode(
+      parsedPreAuth.flow ?? 'v1',
+      userCode,
+      parsedPreAuth.client_id,
+      parsedPreAuth.device_code,
+    );
+    if (!result || result.status !== 'ok') {
       throw new Error('No Access Token found for simkl.');
     }
 
-    simklReceiver.mergeUserConfig({
-      auth: {
-        access_token: result.access_token,
-        client_id: parsedPreAuth.client_id,
-      },
-    });
-
+    simklReceiver.mergeUserConfig({ auth: result.auth });
     window.localStorage.removeItem(preAuthId);
     nav('/');
   });

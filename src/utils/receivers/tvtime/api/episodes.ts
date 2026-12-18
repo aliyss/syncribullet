@@ -1,4 +1,4 @@
-import { axiosInstance } from '~/utils/axios/cache';
+import { axiosCache } from '~/utils/axios/cache';
 import type { UserSettings } from '~/utils/receiver/types/user-settings/settings';
 
 import type { TVTimeMCIT } from '../types/manifest';
@@ -22,9 +22,15 @@ export const episodesTVTimeMetaObject = async (
   const url = `${TVTIME_BASE_URL}?${fields.join('&')}`;
 
   try {
-    const response = await axiosInstance(url, {
+    const response = await axiosCache(url, {
+      id: `tvtime-episodes-${userConfig.auth.id}-${id}`,
       method: 'GET',
       headers: createTVTimeHeaders(userConfig.auth),
+      cache: {
+        ttl: 1000 * 60 * 20,
+        interpretHeader: false,
+        staleIfError: 1000 * 60 * 5,
+      },
     });
 
     if (response.status >= 200 && response.status < 300 && response.data.data) {

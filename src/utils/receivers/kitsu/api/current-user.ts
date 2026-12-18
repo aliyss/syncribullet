@@ -1,4 +1,4 @@
-import { axiosCache } from '~/utils/axios/cache';
+import { axiosLibraryCache } from '~/utils/axios/cache';
 
 import type { KitsuCurrentUser } from '../types/kitsu/user';
 import type { KitsuUserSettings } from '../types/user-settings';
@@ -15,7 +15,7 @@ export const getKitsuCurrentUser = async (
   const url = `${KITSU_BASE_URL}/users?filter[self]=true&fields[users]=id`;
 
   try {
-    const response = await axiosCache(url, {
+    const response = await axiosLibraryCache(url, {
       id: `kitsu-currentUser-${userConfig.auth.access_token}`,
       method: 'GET',
       headers: createKitsuHeaders(userConfig.auth),

@@ -1,18 +1,15 @@
-import { yearsToString } from '~/utils/helpers/date';
 import type {
   PickByArrays,
   RequireAtLeastOne,
   Year,
-} from '~/utils/helpers/types';
-import { ManifestReceiverTypes } from '~/utils/manifest';
+} from '~/utils/helpers/generics';
 import { getMappingIdsHaglund } from '~/utils/mappings/haglund';
 import { ReceiverServer } from '~/utils/receiver/receiver-server';
 import type { IDSources } from '~/utils/receiver/types/id';
 import type { IDs } from '~/utils/receiver/types/id';
-import { createIDCatalogString } from '~/utils/receiver/types/id';
 import type { ManifestCatalogExtraParametersOptions } from '~/utils/receiver/types/manifest-types';
-import type { MetaObject } from '~/utils/receiver/types/meta-object';
-import type { MetaPreviewObject } from '~/utils/receiver/types/meta-preview-object';
+import type { MetaObject } from '~/utils/receiver/types/stremio/meta-object';
+import type { MetaPreviewObject } from '~/utils/receiver/types/stremio/meta-preview-object';
 
 import { KitsuAddonServerReceiver } from '../kitsu-addon/receiver-server';
 import { episodesTVTimeMetaObject } from './api/episodes';
@@ -31,6 +28,10 @@ import {
   receiverTypeReverseMapping,
   syncIds,
 } from './constants';
+import {
+  buildTVTimeMetaObjectMovie,
+  buildTVTimeMetaObjectShow,
+} from './meta/meta-object';
 import type { TVTimeCatalogStatus } from './types/catalog/catalog-status';
 import { TVTimeCatalogType } from './types/catalog/catalog-type';
 import type { TVTimeMCIT } from './types/manifest';
@@ -104,93 +105,18 @@ export class TVTimeServerReceiver extends ReceiverServer<TVTimeMCIT> {
 
   async _convertObjectToMetaObjectMovie(
     object: TVTimeLibraryEntryMovie,
-    // oldIds:
-    //   | PickByArrays<IDs, DeepWriteable<TVTimeServerReceiver['internalIds']>>
-    //   | undefined,
-    // oldType: TVTimeCatalogType,
-    // potentialType: ManifestReceiverTypes,
   ): Promise<MetaObject> {
-    const newIds = {
-      imdb: object.meta.imdb_id,
-      tvdb: object.meta.external_sources.find((x) => x.source === 'tvdb')?.id,
-      tvtime: object.uuid,
-    } as RequireAtLeastOne<IDs>;
-
-    const manifestCatalogType = ManifestReceiverTypes.MOVIE;
-
-    const id = createIDCatalogString(newIds, false);
-
-    if (!id) {
-      throw new Error('No ID found!');
-    }
-
-    const meta: MetaObject | undefined = {
-      id: id,
-      name: object.meta.name,
-      type: manifestCatalogType,
-      logo: newIds.imdb
-        ? `https://images.metahub.space/logo/medium/${newIds.imdb}/img`
-        : undefined,
-      releaseInfo: yearsToString(
-        object.meta.first_release_date.split('-')[0] as any,
-        undefined,
-      ) as any,
-      background: object.meta.fanart[0]?.url,
-      poster: object.meta.posters[0]?.url,
-      genres: object.meta.genres,
-      description: object.meta.overview,
-    } satisfies MetaObject;
-
-    return meta;
+    return buildTVTimeMetaObjectMovie(object);
   }
 
   async _convertObjectToMetaObjectShow(
     object: TVTimeLibraryEntryShow,
-    // oldIds:
-    //   | PickByArrays<IDs, DeepWriteable<TVTimeServerReceiver['internalIds']>>
-    //   | undefined,
-    // oldType: TVTimeCatalogType,
-    // potentialType: ManifestReceiverTypes,
   ): Promise<MetaObject> {
-    const newIds = {
-      imdb: object.imdb_id,
-      tvdb: object.id,
-    } as RequireAtLeastOne<IDs>;
-
-    const manifestCatalogType = ManifestReceiverTypes.SERIES;
-
-    const id = createIDCatalogString(newIds, false);
-
-    if (!id) {
-      throw new Error('No ID found!');
-    }
-
-    const meta: MetaObject | undefined = {
-      id: id,
-      name: object.name,
-      imdbRating: object.rating.toString().slice(0, 3),
-      runtime: `${object.runtime} min`,
-      type: manifestCatalogType,
-      logo: newIds.imdb
-        ? `https://images.metahub.space/logo/medium/${newIds.imdb}/img`
-        : undefined,
-      releaseInfo: yearsToString(undefined, undefined) as any,
-      background: object.fanart.url,
-      poster: object.poster.url,
-      genres: object.genres,
-      description: object.overview,
-    } satisfies MetaObject;
-
-    return meta;
+    return buildTVTimeMetaObjectShow(object);
   }
 
   async _convertObjectToMetaObject(
     object: TVTimeLibraryEntry,
-    // oldIds:
-    //   | PickByArrays<IDs, DeepWriteable<TVTimeServerReceiver['internalIds']>>
-    //   | undefined,
-    // oldType: TVTimeCatalogType,
-    // potentialType: ManifestReceiverTypes,
   ): Promise<MetaObject> {
     if (object.type === 'series') {
       return this._convertObjectToMetaObjectShow(object);

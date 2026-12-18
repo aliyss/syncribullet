@@ -115,10 +115,8 @@ export default component$<ManifestSettingsProps>(
 
     return (
       <Form onSubmit$={handleSubmit} shouldActive={false} class="w-full">
-        <div class="flex flex-col gap-4 w-full">
-          <div class="flex">
-            <Subtitle>Settings</Subtitle>
-          </div>
+        <div class="flex w-full flex-col gap-4">
+          <Subtitle>Settings</Subtitle>
           <Tab
             activeTab={activeTab.value.toString()}
             tabs={tabs}
@@ -127,92 +125,93 @@ export default component$<ManifestSettingsProps>(
             }}
             overflow={activeTab.value !== 'Catalog Import'}
           >
-            <div class={`${activeTab.value !== 'Catalogs' && 'hidden'}`}>
+            <div class={activeTab.value !== 'Catalogs' ? 'hidden' : ''}>
               <FieldArray name="catalogs">
                 {(fieldArray) => (
                   <div
                     id={fieldArray.name}
-                    class="grid grid-cols-1 w-full gap-4"
+                    class="grid w-full grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3"
                   >
                     {fieldArray.items.map((item, index) => (
-                      <div key={item}>
-                        <Field name={`catalogs.${index}.value`} type="boolean">
-                          {(field, props) => (
-                            <div class="flex flex-row gap-2">
-                              <div>
-                                <input
-                                  type="checkbox"
-                                  placeholder="List"
-                                  class="font-sans text-lg font-normal rounded-lg border transition-all focus:border-2 bg-background/20 text-on-surface outline-solid outline-0"
-                                  checked={field.value}
-                                  {...props}
-                                />
-                              </div>
-                              <div class="text-start">
-                                <p class="text-sm pt-0.5">
-                                  {
-                                    currentReceiver.manifestCatalogItems[index]
-                                      .name
-                                  }
-                                </p>
-                                <p class="text-xs">
-                                  {
-                                    currentReceiver.manifestCatalogItems[index]
-                                      .type
-                                  }
-                                </p>
-                              </div>
-                            </div>
-                          )}
-                        </Field>
-                      </div>
+                      <Field
+                        key={item}
+                        name={`catalogs.${index}.value`}
+                        type="boolean"
+                      >
+                        {(field, props) => (
+                          <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-outline/30 bg-surface-container/20 p-3 transition-colors hover:border-primary/40 hover:bg-surface-container/40">
+                            <input
+                              type="checkbox"
+                              class="h-4 w-4 shrink-0"
+                              checked={field.value}
+                              {...props}
+                            />
+                            <span class="flex flex-col gap-0.5 text-start">
+                              <span class="text-sm font-medium text-on-surface">
+                                {
+                                  currentReceiver.manifestCatalogItems[index]
+                                    .name
+                                }
+                              </span>
+                              <span class="text-[11px] tracking-wide text-on-surface-variant uppercase">
+                                {
+                                  currentReceiver.manifestCatalogItems[index]
+                                    .type
+                                }
+                              </span>
+                            </span>
+                          </label>
+                        )}
+                      </Field>
                     ))}
                   </div>
                 )}
               </FieldArray>
             </div>
-            <div class={`${activeTab.value !== 'Live Sync' && 'hidden'}`}>
+
+            <div class={activeTab.value !== 'Live Sync' ? 'hidden' : ''}>
               <FieldArray name="liveSync">
                 {(fieldArray) => (
                   <div
                     id={fieldArray.name}
-                    class="grid grid-cols-1 w-full gap-4"
+                    class="grid w-full grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3"
                   >
                     {fieldArray.items.map((item, index) => (
-                      <div key={item}>
-                        <Field name={`liveSync.${index}.value`} type="boolean">
-                          {(field, props) => (
-                            <div class="flex flex-row gap-2">
-                              <div>
-                                <input
-                                  type="checkbox"
-                                  placeholder="List"
-                                  class="font-sans text-lg font-normal rounded-lg border transition-all focus:border-2 bg-background/20 text-on-surface outline-solid outline-0"
-                                  checked={field.value}
-                                  {...props}
-                                />
-                              </div>
-                              <div class="text-start">
-                                <p>{currentReceiver.liveSyncTypes[index]}</p>
-                              </div>
-                            </div>
-                          )}
-                        </Field>
-                      </div>
+                      <Field
+                        key={item}
+                        name={`liveSync.${index}.value`}
+                        type="boolean"
+                      >
+                        {(field, props) => (
+                          <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-outline/30 bg-surface-container/20 p-3 transition-colors hover:border-primary/40 hover:bg-surface-container/40">
+                            <input
+                              type="checkbox"
+                              class="h-4 w-4 shrink-0"
+                              checked={field.value}
+                              {...props}
+                            />
+                            <span class="text-sm font-medium text-on-surface">
+                              {currentReceiver.liveSyncTypes[index]}
+                            </span>
+                          </label>
+                        )}
+                      </Field>
                     ))}
                   </div>
                 )}
               </FieldArray>
             </div>
+
             {currentReceiver.receiverInfo.importSync &&
             activeTab.value === 'Catalog Import' ? (
               <div>
                 <ImportSyncSettings currentReceiver={currentReceiver} />
               </div>
             ) : null}
-            <div class={`${activeTab.value !== 'Credentials' && 'hidden'}`}>
-              <div class="flex flex-col gap-2">
-                <p class="text-error text-start">
+
+            <div class={activeTab.value !== 'Credentials' ? 'hidden' : ''}>
+              <div class="flex flex-col gap-3 rounded-xl border border-error/30 bg-error/5 p-4">
+                <p class="text-start text-sm text-error">
                   This will clear all credentials and remove all the settings
                   associated with {currentReceiver.receiverInfo.text}. Resetting
                   to the default settings.
@@ -221,7 +220,7 @@ export default component$<ManifestSettingsProps>(
                   <Button
                     type="button"
                     borderColour="border-error"
-                    class={`text-on-error`}
+                    class="text-on-error"
                     backgroundColour="bg-error"
                     onClick$={async () => {
                       currentReceiver.removeUserConfig();
@@ -234,13 +233,14 @@ export default component$<ManifestSettingsProps>(
               </div>
             </div>
           </Tab>
+
           {activeTab.value !== 'Catalog Import' && (
-            <div class="flex flex-row gap-2">
+            <div class="flex flex-row gap-2 pt-1">
               <Button
                 type="submit"
-                class={`inline-flex items-center py-1.5 px-4 text-sm font-medium text-center rounded-full border border-outline text-on-primary`}
                 backgroundColour="bg-primary"
                 borderColour="border-primary"
+                class="text-on-primary"
               >
                 Save Settings
               </Button>

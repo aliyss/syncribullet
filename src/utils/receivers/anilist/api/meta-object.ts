@@ -64,6 +64,7 @@ export const getAnilistMinimalMetaObject = async <
         variables,
       },
       cache: {
+        methods: ['get', 'post'],
         ttl: 1000 * 60 * 20,
         interpretHeader: false,
         staleIfError: 1000 * 60 * 5,

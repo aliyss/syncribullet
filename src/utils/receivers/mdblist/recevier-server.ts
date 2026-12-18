@@ -1,15 +1,18 @@
-import type { PickByArrays, RequireAtLeastOne, Year } from '~/utils/helpers/types';
+import type {
+  PickByArrays,
+  RequireAtLeastOne,
+  Year,
+} from '~/utils/helpers/generics';
 import { ManifestReceiverTypes } from '~/utils/manifest';
 import { ReceiverServer } from '~/utils/receiver/receiver-server';
+import { createIDCatalogString } from '~/utils/receiver/types/catalog-id';
 import type { IDSources, IDs } from '~/utils/receiver/types/id';
-import { createIDCatalogString } from '~/utils/receiver/types/id';
 import type { ManifestCatalogExtraParametersOptions } from '~/utils/receiver/types/manifest-types';
-import type { MetaObject } from '~/utils/receiver/types/meta-object';
-import type { MetaPreviewObject } from '~/utils/receiver/types/meta-preview-object';
+import type { MetaObject } from '~/utils/receiver/types/stremio/meta-object';
+import type { MetaPreviewObject } from '~/utils/receiver/types/stremio/meta-preview-object';
 
 import { CinemetaServerReceiver } from '../cinemeta/receiver-server';
 import { CinemetaCatalogType } from '../cinemeta/types/catalog/catalog-type';
-import type { MDBListLibrary } from './api/meta-previews';
 import { getMDBListMetaPreviews } from './api/meta-previews';
 import { syncMDBListMetaObject } from './api/sync';
 import {
@@ -24,9 +27,11 @@ import {
   receiverTypeReverseMapping,
   syncIds,
 } from './constants';
+import { buildMDBListMetaPreview } from './meta/preview-object';
 import type { MDBListCatalogStatus } from './types/catalog/catalog-status';
 import type { MDBListCatalogType } from './types/catalog/catalog-type';
 import type { MDBListMCIT } from './types/manifest';
+import type { MDBListLibrary } from './types/mdblist-library';
 
 export class MDBListServerReceiver extends ReceiverServer<MDBListMCIT> {
   internalIds = internalIds;
@@ -59,7 +64,9 @@ export class MDBListServerReceiver extends ReceiverServer<MDBListMCIT> {
   }
 
   async _convertPreviewObjectToMetaPreviewObject(
-    previewObject: MDBListLibrary['movies'][number] | MDBListLibrary['shows'][number],
+    previewObject:
+      | MDBListLibrary['movies'][number]
+      | MDBListLibrary['shows'][number],
     oldType: MDBListMCIT['receiverCatalogType'],
     _options?: ManifestCatalogExtraParametersOptions,
     _index?: number,
@@ -71,28 +78,12 @@ export class MDBListServerReceiver extends ReceiverServer<MDBListMCIT> {
       this.receiverTypeMapping[oldType],
     );
 
-    return {
-      id: meta.id,
-      type: meta.type,
-      releaseInfo: meta.releaseInfo as Year,
-      name: meta.name,
-      logo: meta.logo,
-      background: meta.background,
-      poster: meta.poster,
-      posterShape: meta.posterShape,
-      imdbRating: meta.imdbRating,
-      links: meta.links,
-      genres: meta.genres,
-      description: meta.description,
-      trailers: meta.trailers,
-    };
+    return buildMDBListMetaPreview(meta);
   }
 
   async _convertObjectToMetaObject(
     object: MDBListLibrary['movies'][number] | MDBListLibrary['shows'][number],
-    _oldIds:
-      | PickByArrays<IDs, MDBListMCIT['internalIds']>
-      | undefined,
+    _oldIds: PickByArrays<IDs, MDBListMCIT['internalIds']> | undefined,
     _oldType: MDBListMCIT['receiverCatalogType'],
     potentialType: ManifestReceiverTypes,
   ): Promise<MetaObject> {
@@ -130,9 +121,9 @@ export class MDBListServerReceiver extends ReceiverServer<MDBListMCIT> {
       : undefined;
 
     // Extract IMDB rating from ratings array if available
-    const imdbRating = object.ratings?.find(
-      (r) => r.source === 'imdb',
-    )?.value?.toFixed(1);
+    const imdbRating = object.ratings
+      ?.find((r) => r.source === 'imdb')
+      ?.value.toFixed(1);
 
     // Create partial meta with MDBList data
     const partialMeta = {

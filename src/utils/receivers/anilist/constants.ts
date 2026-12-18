@@ -17,7 +17,7 @@ import type { AnilistMCIT } from './types/manifest';
 
 export const receiverInfo: ReceiverInfo<Receivers.ANILIST> = {
   id: Receivers.ANILIST,
-  icon: 'https://api.iconify.design/simple-icons:anilist.svg?color=%23FFFFFF',
+  icon: '/icons/anilist.svg',
   text: 'Anilist',
   backgroundColour: 'bg-[#00cdff]/60',
   borderColour: 'border-[#00cdff]',

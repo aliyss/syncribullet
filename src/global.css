@@ -10,149 +10,152 @@
   --color-black: #000000;
   --color-white: #ffffff;
 
-  --color-primary: rgb(153, 212, 162);
-  --color-surface-tint: rgb(153, 212, 162);
-  --color-on-primary: rgb(0, 57, 24);
-  --color-primary-container: rgb(24, 81, 43);
-  --color-on-primary-container: rgb(180, 241, 189);
-  --color-secondary: rgb(183, 204, 183);
-  --color-on-secondary: rgb(35, 52, 38);
-  --color-secondary-container: rgb(57, 75, 59);
-  --color-on-secondary-container: rgb(211, 232, 210);
-  --color-tertiary: rgb(255, 121, 198);
-  --color-on-tertiary: rgb(0, 0, 0);
-  --color-tertiary-container: rgb(153, 55, 153);
-  --color-on-tertiary-container: rgb(255, 221, 255);
-  --color-error: rgb(255, 180, 171);
-  --color-on-error: rgb(105, 0, 5);
-  --color-error-container: rgb(147, 0, 10);
-  --color-on-error-container: rgb(255, 218, 214);
-  --color-background: rgb(16, 21, 16);
-  --color-on-background: rgb(223, 228, 220);
-  --color-surface: rgb(16, 21, 16);
-  --color-on-surface: rgb(223, 228, 220);
-  --color-surface-variant: rgb(65, 73, 65);
-  --color-on-surface-variant: rgb(193, 201, 190);
-  --color-outline: rgb(139, 147, 138);
-  --color-outline-variant: rgb(65, 73, 65);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  --color-primary: rgb(52, 211, 153);
+  --color-surface-tint: rgb(52, 211, 153);
+  --color-on-primary: rgb(4, 35, 26);
+  --color-primary-container: rgb(12, 59, 46);
+  --color-on-primary-container: rgb(183, 245, 220);
+  --color-secondary: rgb(148, 163, 184);
+  --color-on-secondary: rgb(11, 19, 27);
+  --color-secondary-container: rgb(27, 38, 50);
+  --color-on-secondary-container: rgb(215, 227, 238);
+  --color-tertiary: rgb(167, 139, 250);
+  --color-on-tertiary: rgb(27, 16, 56);
+  --color-tertiary-container: rgb(49, 32, 96);
+  --color-on-tertiary-container: rgb(233, 225, 255);
+  --color-error: rgb(248, 113, 113);
+  --color-on-error: rgb(43, 7, 7);
+  --color-error-container: rgb(69, 21, 27);
+  --color-on-error-container: rgb(255, 217, 217);
+  --color-background: rgb(11, 15, 20);
+  --color-on-background: rgb(230, 237, 243);
+  --color-surface: rgb(15, 20, 27);
+  --color-on-surface: rgb(230, 237, 243);
+  --color-surface-variant: rgb(34, 48, 61);
+  --color-on-surface-variant: rgb(154, 168, 184);
+  --color-outline: rgb(58, 74, 92);
+  --color-outline-variant: rgb(38, 50, 63);
   --color-shadow: rgb(0, 0, 0);
   --color-scrim: rgb(0, 0, 0);
-  --color-inverse-surface: rgb(223, 228, 220);
-  --color-inverse-on-surface: rgb(45, 50, 44);
-  --color-inverse-primary: rgb(50, 105, 65);
-  --color-primary-fixed: rgb(180, 241, 189);
-  --color-on-primary-fixed: rgb(0, 33, 11);
-  --color-primary-fixed-dim: rgb(153, 212, 162);
-  --color-on-primary-fixed-variant: rgb(24, 81, 43);
-  --color-secondary-fixed: rgb(211, 232, 210);
-  --color-on-secondary-fixed: rgb(14, 31, 18);
-  --color-secondary-fixed-dim: rgb(183, 204, 183);
-  --color-on-secondary-fixed-variant: rgb(57, 75, 59);
-  --color-tertiary-fixed: rgb(251, 226, 135);
-  --color-on-tertiary-fixed: rgb(34, 27, 0);
-  --color-tertiary-fixed-dim: rgb(221, 197, 110);
-  --color-on-tertiary-fixed-variant: rgb(84, 70, 0);
-  --color-surface-dim: rgb(16, 21, 16);
-  --color-surface-bright: rgb(53, 58, 53);
-  --color-surface-container-lowest: rgb(11, 15, 11);
-  --color-surface-container-low: rgb(24, 29, 24);
-  --color-surface-container: rgb(28, 33, 28);
-  --color-surface-container-high: rgb(38, 43, 38);
-  --color-surface-container-highest: rgb(49, 54, 49);
+  --color-inverse-surface: rgb(230, 237, 243);
+  --color-inverse-on-surface: rgb(11, 15, 20);
+  --color-inverse-primary: rgb(15, 118, 110);
+  --color-primary-fixed: rgb(167, 243, 208);
+  --color-on-primary-fixed: rgb(2, 44, 34);
+  --color-primary-fixed-dim: rgb(52, 211, 153);
+  --color-on-primary-fixed-variant: rgb(6, 95, 70);
+  --color-secondary-fixed: rgb(215, 227, 238);
+  --color-on-secondary-fixed: rgb(11, 19, 27);
+  --color-secondary-fixed-dim: rgb(148, 163, 184);
+  --color-on-secondary-fixed-variant: rgb(51, 65, 85);
+  --color-tertiary-fixed: rgb(221, 214, 254);
+  --color-on-tertiary-fixed: rgb(27, 16, 56);
+  --color-tertiary-fixed-dim: rgb(196, 181, 253);
+  --color-on-tertiary-fixed-variant: rgb(76, 29, 149);
+  --color-surface-dim: rgb(10, 14, 19);
+  --color-surface-bright: rgb(28, 37, 48);
+  --color-surface-container-lowest: rgb(8, 11, 15);
+  --color-surface-container-low: rgb(15, 20, 27);
+  --color-surface-container: rgb(19, 26, 34);
+  --color-surface-container-high: rgb(26, 35, 46);
+  --color-surface-container-highest: rgb(34, 48, 61);
 
-  --color-info: rgb(221, 197, 110);
-  --color-on-info: rgb(58, 48, 0);
-  --color-info-container: rgb(84, 70, 0);
-  --color-on-info-container: rgb(251, 226, 135);
-  --color-purple: rgb(153, 121, 255);
-  --color-on-purple: rgb(0, 0, 0);
-  --color-purple-container: rgb(81, 55, 153);
-  --color-on-purple-container: rgb(234, 221, 255);
+  --color-info: rgb(251, 191, 36);
+  --color-on-info: rgb(42, 29, 0);
+  --color-info-container: rgb(69, 52, 5);
+  --color-on-info-container: rgb(255, 233, 168);
+  --color-purple: rgb(167, 139, 250);
+  --color-on-purple: rgb(21, 11, 46);
+  --color-purple-container: rgb(59, 42, 107);
+  --color-on-purple-container: rgb(233, 225, 255);
 
-  --color-error-light-hover: rgb(194, 20, 83);
-  --color-error-light-press: rgb(197, 31, 91);
-  --color-error-light-focus: rgb(197, 31, 91);
-  --color-error-light-drag: rgb(200, 41, 98);
-  --color-error-hover: rgb(243, 164, 175);
-  --color-error-press: rgb(237, 156, 168);
-  --color-error-focus: rgb(237, 156, 168);
-  --color-error-drag: rgb(231, 149, 162);
-  --color-error-container-light-hover: rgb(240, 200, 204);
-  --color-error-container-light-press: rgb(232, 191, 195);
-  --color-error-container-light-focus: rgb(232, 191, 195);
-  --color-error-container-light-drag: rgb(224, 182, 187);
-  --color-error-container-hover: rgb(154, 17, 63);
-  --color-error-container-press: rgb(158, 26, 71);
-  --color-error-container-focus: rgb(158, 26, 71);
-  --color-error-container-drag: rgb(163, 35, 77);
-  --color-background-light-hover: rgb(236, 233, 237);
-  --color-background-light-press: rgb(226, 224, 228);
-  --color-background-light-focus: rgb(226, 224, 228);
-  --color-background-light-drag: rgb(218, 215, 219);
-  --color-background: rgb(18, 18, 20);
-  --color-on-background: rgb(228, 226, 230);
-  --color-background-hover: rgb(43, 43, 47);
-  --color-background-press: rgb(51, 51, 55);
-  --color-background-focus: rgb(51, 51, 55);
-  --color-background-drag: rgb(59, 59, 63);
-  --color-surface-light-hover: rgb(236, 233, 237);
-  --color-surface-light-press: rgb(226, 224, 228);
-  --color-surface-light-focus: rgb(226, 224, 228);
-  --color-surface-light-drag: rgb(218, 215, 219);
-  --color-surface-hover: rgb(43, 43, 47);
-  --color-surface-press: rgb(51, 51, 55);
-  --color-surface-focus: rgb(51, 51, 55);
-  --color-surface-drag: rgb(59, 59, 63);
-  --color-surface-variant-light-hover: rgb(214, 213, 224);
-  --color-surface-variant-light-press: rgb(207, 206, 217);
-  --color-surface-variant-light-focus: rgb(207, 206, 217);
-  --color-surface-variant-light-drag: rgb(201, 200, 211);
-  --color-surface-variant-hover: rgb(79, 80, 89);
-  --color-surface-variant-press: rgb(85, 86, 95);
-  --color-surface-variant-focus: rgb(85, 86, 95);
-  --color-surface-variant-drag: rgb(90, 91, 100);
-  --color-inverse-surface-light-hover: rgb(63, 63, 67);
-  --color-inverse-surface-light-press: rgb(72, 71, 75);
-  --color-inverse-surface-light-focus: rgb(72, 71, 75);
-  --color-inverse-surface-light-drag: rgb(79, 79, 83);
-  --color-inverse-surface-hover: rgb(210, 208, 212);
-  --color-inverse-surface-press: rgb(200, 199, 202);
-  --color-inverse-surface-focus: rgb(200, 199, 202);
-  --color-inverse-surface-drag: rgb(191, 190, 193);
-  --color-warning-light-hover: rgb(161, 85, 24);
-  --color-warning-light-press: rgb(165, 93, 35);
-  --color-warning-light-focus: rgb(165, 93, 35);
-  --color-warning-light-drag: rgb(169, 101, 44);
-  --color-warning-container-light-hover: rgb(239, 203, 185);
-  --color-warning-container-light-press: rgb(230, 195, 177);
-  --color-warning-container-light-focus: rgb(230, 195, 177);
-  --color-warning-container-light-drag: rgb(222, 187, 169);
-  --color-warning: rgb(178, 154, 88);
-  --color-warning-hover: rgb(242, 170, 129);
-  --color-warning-press: rgb(234, 164, 123);
-  --color-warning-focus: rgb(234, 164, 123);
-  --color-warning-drag: rgb(227, 158, 117);
-  --color-warning-container-hover: rgb(128, 65, 16);
-  --color-warning-container-press: rgb(134, 72, 24);
-  --color-warning-container-focus: rgb(134, 72, 24);
-  --color-warning-container-drag: rgb(139, 79, 32);
-  --color-success-light-hover: rgb(20, 120, 82);
-  --color-success-light-press: rgb(31, 127, 90);
-  --color-success-light-focus: rgb(31, 127, 90);
-  --color-success-light-drag: rgb(41, 132, 97);
-  --color-success: rgb(105, 235, 167);
-  --color-success-container-light-hover: rgb(105, 235, 167);
-  --color-success-container-light-press: rgb(100, 225, 160);
-  --color-success-container-light-focus: rgb(100, 225, 160);
-  --color-success-container-light-drag: rgb(96, 217, 154);
-  --color-success-hover: rgb(76, 210, 145);
-  --color-success-press: rgb(72, 203, 139);
-  --color-success-focus: rgb(72, 203, 139);
-  --color-success-drag: rgb(69, 196, 135);
-  --color-success-container-hover: rgb(9, 95, 60);
-  --color-success-container-press: rgb(14, 103, 66);
-  --color-success-container-focus: rgb(14, 103, 66);
-  --color-success-container-drag: rgb(18, 109, 71);
+  --color-error-light-hover: rgb(239, 68, 68);
+  --color-error-light-press: rgb(220, 38, 38);
+  --color-error-light-focus: rgb(220, 38, 38);
+  --color-error-light-drag: rgb(185, 28, 28);
+  --color-error-hover: rgb(252, 165, 165);
+  --color-error-press: rgb(248, 113, 113);
+  --color-error-focus: rgb(248, 113, 113);
+  --color-error-drag: rgb(239, 68, 68);
+  --color-error-container-light-hover: rgb(254, 226, 226);
+  --color-error-container-light-press: rgb(254, 202, 202);
+  --color-error-container-light-focus: rgb(254, 202, 202);
+  --color-error-container-light-drag: rgb(252, 165, 165);
+  --color-error-container-hover: rgb(91, 26, 34);
+  --color-error-container-press: rgb(107, 33, 41);
+  --color-error-container-focus: rgb(107, 33, 41);
+  --color-error-container-drag: rgb(124, 42, 50);
+  --color-background-light-hover: rgb(241, 245, 249);
+  --color-background-light-press: rgb(226, 232, 240);
+  --color-background-light-focus: rgb(226, 232, 240);
+  --color-background-light-drag: rgb(203, 213, 225);
+  --color-background-hover: rgb(26, 35, 46);
+  --color-background-press: rgb(34, 48, 61);
+  --color-background-focus: rgb(34, 48, 61);
+  --color-background-drag: rgb(43, 58, 73);
+  --color-surface-light-hover: rgb(241, 245, 249);
+  --color-surface-light-press: rgb(226, 232, 240);
+  --color-surface-light-focus: rgb(226, 232, 240);
+  --color-surface-light-drag: rgb(203, 213, 225);
+  --color-surface-hover: rgb(26, 35, 46);
+  --color-surface-press: rgb(34, 48, 61);
+  --color-surface-focus: rgb(34, 48, 61);
+  --color-surface-drag: rgb(43, 58, 73);
+  --color-surface-variant-light-hover: rgb(226, 232, 240);
+  --color-surface-variant-light-press: rgb(203, 213, 225);
+  --color-surface-variant-light-focus: rgb(203, 213, 225);
+  --color-surface-variant-light-drag: rgb(186, 199, 213);
+  --color-surface-variant-hover: rgb(43, 58, 73);
+  --color-surface-variant-press: rgb(51, 67, 84);
+  --color-surface-variant-focus: rgb(51, 67, 84);
+  --color-surface-variant-drag: rgb(60, 78, 96);
+  --color-inverse-surface-light-hover: rgb(248, 250, 252);
+  --color-inverse-surface-light-press: rgb(241, 245, 249);
+  --color-inverse-surface-light-focus: rgb(241, 245, 249);
+  --color-inverse-surface-light-drag: rgb(226, 232, 240);
+  --color-inverse-surface-hover: rgb(241, 245, 249);
+  --color-inverse-surface-press: rgb(226, 232, 240);
+  --color-inverse-surface-focus: rgb(226, 232, 240);
+  --color-inverse-surface-drag: rgb(203, 213, 225);
+  --color-warning-light-hover: rgb(217, 119, 6);
+  --color-warning-light-press: rgb(180, 83, 9);
+  --color-warning-light-focus: rgb(180, 83, 9);
+  --color-warning-light-drag: rgb(146, 64, 14);
+  --color-warning-container-light-hover: rgb(254, 243, 199);
+  --color-warning-container-light-press: rgb(253, 230, 138);
+  --color-warning-container-light-focus: rgb(253, 230, 138);
+  --color-warning-container-light-drag: rgb(252, 211, 77);
+  --color-warning: rgb(251, 191, 36);
+  --color-warning-hover: rgb(252, 211, 77);
+  --color-warning-press: rgb(245, 158, 11);
+  --color-warning-focus: rgb(245, 158, 11);
+  --color-warning-drag: rgb(217, 119, 6);
+  --color-warning-container-hover: rgb(91, 69, 7);
+  --color-warning-container-press: rgb(107, 82, 9);
+  --color-warning-container-focus: rgb(107, 82, 9);
+  --color-warning-container-drag: rgb(124, 96, 12);
+  --color-success-light-hover: rgb(16, 185, 129);
+  --color-success-light-press: rgb(5, 150, 105);
+  --color-success-light-focus: rgb(5, 150, 105);
+  --color-success-light-drag: rgb(4, 120, 87);
+  --color-success: rgb(52, 211, 153);
+  --color-success-container-light-hover: rgb(209, 250, 229);
+  --color-success-container-light-press: rgb(167, 243, 208);
+  --color-success-container-light-focus: rgb(167, 243, 208);
+  --color-success-container-light-drag: rgb(110, 231, 183);
+  --color-success-hover: rgb(110, 231, 183);
+  --color-success-press: rgb(52, 211, 153);
+  --color-success-focus: rgb(52, 211, 153);
+  --color-success-drag: rgb(16, 185, 129);
+  --color-success-container-hover: rgb(15, 81, 50);
+  --color-success-container-press: rgb(20, 95, 60);
+  --color-success-container-focus: rgb(20, 95, 60);
+  --color-success-container-drag: rgb(26, 109, 70);
 }
 
 /*
@@ -169,21 +172,128 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--color-outline-variant);
   }
-}
 
-/**
- * WHAT IS THIS FILE?
- *
- * Globally applied styles. No matter which components are in the page or matching route,
- * the styles in here will be applied to the Document, without any sort of CSS scoping.
- *
- */
-html {
-}
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-body {
-  color: var(--color-on-background);
-  background-color: var(--color-black);
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-on-background);
+    background-color: var(--color-background);
+    background-image: radial-gradient(
+        60rem 40rem at 12% -10%,
+        rgb(52 211 153 / 0.1),
+        transparent 60%
+      ),
+      radial-gradient(
+        50rem 35rem at 88% 0%,
+        rgb(167 139 250 / 0.08),
+        transparent 60%
+      );
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: rgb(52 211 153 / 0.3);
+    color: var(--color-on-background);
+  }
+
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: 0.875rem;
+    color: var(--color-on-surface);
+    background-color: rgb(255 255 255 / 0.04);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: 0.625rem;
+    padding: 0.5rem 0.75rem;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--color-outline);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background-color: rgb(255 255 255 / 0.06);
+    box-shadow: 0 0 0 3px rgb(52 211 153 / 0.15);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    padding: 0;
+    accent-color: var(--color-primary);
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 0.3rem;
+  }
+
+  select option {
+    background-color: var(--color-surface-container);
+    color: var(--color-on-surface);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-outline) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-outline);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-secondary);
+  }
 }

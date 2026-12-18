@@ -33,7 +33,7 @@ export const getKitsuMetaObject = async (
 
   try {
     const response = await axiosCache(url, {
-      id: `kitsu-${type}-${id}`,
+      id: `kitsu-anime-${type}-${id}-${userConfig.auth?.access_token ?? ''}`,
       method: 'GET',
       headers: createKitsuHeaders(userConfig.auth),
       cache: {
@@ -106,7 +106,7 @@ export const getKitsuMinimalMetaObject = async (
   ].join('&')}`;
 
   try {
-    let response = await axiosInstance(url, {
+    const response = await axiosInstance(url, {
       method: 'GET',
       headers: createKitsuHeaders(userConfig.auth),
     });
@@ -125,17 +125,23 @@ export const getKitsuMinimalMetaObject = async (
       throw new Error('No catalog data found!');
     }
     if (!response.data.data.length) {
-      response = await axiosCache(`${KITSU_BASE_URL}/anime?${fields[0]}`, {
-        id: `kitsu-${type}-${id}`,
-        method: 'GET',
-        headers: createKitsuHeaders(userConfig.auth),
-        cache: {
-          ttl: 1000 * 60 * 20,
-          interpretHeader: false,
-          staleIfError: 1000 * 60 * 5,
+      const fallbackResponse = await axiosCache(
+        `${KITSU_BASE_URL}/anime?${fields[0]}`,
+        {
+          id: `kitsu-anime-minimal-${type}-${id}-${userConfig.auth?.access_token ?? ''}`,
+          method: 'GET',
+          headers: createKitsuHeaders(userConfig.auth),
+          cache: {
+            ttl: 1000 * 60 * 20,
+            interpretHeader: false,
+            staleIfError: 1000 * 60 * 5,
+          },
         },
-      });
-      response.data.included = [response.data.data];
+      );
+      return {
+        ...fallbackResponse.data,
+        included: [fallbackResponse.data.data],
+      } as KitsuLibraryEntryResponse;
     }
 
     return response.data as KitsuLibraryEntryResponse;

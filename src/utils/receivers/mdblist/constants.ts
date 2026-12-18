@@ -17,7 +17,7 @@ import type { MDBListMCIT } from './types/manifest';
 
 export const receiverInfo: ReceiverInfo<Receivers.MDBLIST> = {
   id: Receivers.MDBLIST,
-  icon: 'https://api.iconify.design/simple-icons:mdblist.svg?color=%23FFFFFF',
+  icon: '/icons/mdblist.svg',
   text: 'MDBList',
   backgroundColour: 'bg-[#1A1A1A]/60',
   borderColour: 'border-[#1A1A1A]',
@@ -59,9 +59,7 @@ export const manifestCatalogItems = [
     id: 'syncribullet-mdblist-shows-upnext',
     type: ManifestReceiverTypes.SERIES,
     name: 'MDBList - Up Next',
-    extra: [
-      { name: ManifestCatalogExtraParameters.SKIP, isRequired: false },
-    ],
+    extra: [{ name: ManifestCatalogExtraParameters.SKIP, isRequired: false }],
   },
   {
     id: 'syncribullet-mdblist-shows-watchlist',

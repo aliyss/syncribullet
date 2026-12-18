@@ -5,11 +5,11 @@ import type { ImportCatalogsParsed } from '~/utils/importer/types/user-settings/
 import {
   createIDCatalogString,
   createIDsFromCatalogString,
-  testMaybeAnime,
-} from '~/utils/receiver/types/id';
+} from '~/utils/receiver/types/catalog-id';
+import { testMaybeAnime } from '~/utils/receiver/types/id';
 import type { IDs } from '~/utils/receiver/types/id';
-import type { MetaObject } from '~/utils/receiver/types/meta-object';
 import type { ReceiverMCITypes } from '~/utils/receiver/types/receivers';
+import type { MetaObject } from '~/utils/receiver/types/stremio/meta-object';
 import { WatchedBitField } from '~/utils/string/bitfield';
 
 import { getStremioLibraryItems } from './api/library-items';

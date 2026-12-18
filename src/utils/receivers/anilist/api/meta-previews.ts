@@ -1,4 +1,4 @@
-import { axiosCache } from '~/utils/axios/cache';
+import { axiosLibraryCache } from '~/utils/axios/cache';
 
 import type { AnimeListResponse } from '../types/anilist/library';
 import type { AnilistCurrentUser } from '../types/anilist/user';
@@ -152,8 +152,8 @@ export const getAnilistMetaPreviews = async <
   }
 
   try {
-    const response = await axiosCache(ANILIST_BASE_URL, {
-      id: `anilist-${type}-${status}-${currentUser.id}-${
+    const response = await axiosLibraryCache(ANILIST_BASE_URL, {
+      id: `anilist-${type}-${status}-${currentUser.id}-${userConfig.auth?.access_token ?? ''}-${
         !genre ? chunk + 1 : undefined
       }-${!genre ? perChunk : undefined}`,
       method: 'POST',
@@ -169,6 +169,7 @@ export const getAnilistMetaPreviews = async <
         variables,
       },
       cache: {
+        methods: ['get', 'post'],
         ttl: 1000 * 60 * 20,
         interpretHeader: false,
         staleIfError: 1000 * 60 * 5,

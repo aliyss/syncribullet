@@ -1,4 +1,4 @@
-import type { DeepWriteable } from '~/utils/helpers/types';
+import type { DeepWriteable } from '~/utils/helpers/generics';
 import type { ManifestCatalogItemType } from '~/utils/manifest';
 import type { ReceiverServerConfig } from '~/utils/receiver/receiver-server';
 import type { ExtendedReceivers } from '~/utils/receiver/types/receivers';

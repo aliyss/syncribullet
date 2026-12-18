@@ -1,6 +1,10 @@
 import type { AnilistCatalogStatus } from '../catalog/catalog-status';
 import type { FuzzyDate } from './date';
-import type { CoverImage, MediaNextAiringEpisode, MediaTitle } from './media';
+import type {
+  CoverImage,
+  MediaNextAiringEpisode,
+  MediaTitle,
+} from './media-objects';
 
 interface Media {
   averageScore: number;

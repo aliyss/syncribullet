@@ -1,6 +1,6 @@
 import { axiosCache } from '../axios/cache';
 import { exists } from '../helpers/array';
-import type { PickByArrays, RequireAtLeastOne } from '../helpers/types';
+import type { PickByArrays, RequireAtLeastOne } from '../helpers/generics';
 import type {
   ManifestBase,
   ManifestCatalogItemBase,
@@ -13,10 +13,10 @@ import type {
   ManifestReceiverTypesMapping,
   ManifestReceiverTypesReverseMapping,
 } from './types/manifest-types';
-import type { MetaObject } from './types/meta-object';
-import type { MetaPreviewObject } from './types/meta-preview-object';
 import type { ExtendedReceiverMCITypes } from './types/receivers';
-import type { StreamObject } from './types/stream-object';
+import type { MetaObject } from './types/stremio/meta-object';
+import type { MetaPreviewObject } from './types/stremio/meta-preview-object';
+import type { StreamObject } from './types/stremio/stream-object';
 
 export abstract class ReceiverServerExtended<
   MCIT extends ExtendedReceiverMCITypes,

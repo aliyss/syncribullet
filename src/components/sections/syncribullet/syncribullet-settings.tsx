@@ -15,20 +15,25 @@ export interface SyncriBulletSettingsProps {
 export default component$<SyncriBulletSettingsProps>(
   ({ currentSyncriBulletSettings, updateSyncriBulletSettings$ }) => {
     return (
-      <div class="p-6 w-full max-w-2xl rounded-xl border shadow-xl border-outline/20 bg-secondary/20 flex flex-col">
-        <h2 class="w-full text-xl font-bold text-center md:text-3xl text-on-background">
-          syncribullet
-        </h2>
-        <div class="flex flex-col gap-6 pt-5 md:flex-row">
-          <div class="flex flex-col gap-4 w-full text-center">
-            <div class="flex flex-col gap-2 items-center pt-1 text-on-background">
-              <SyncribulletSettingsForm
-                currentSettings={currentSyncriBulletSettings}
-                updateSettings$={updateSyncriBulletSettings$}
-              />
-            </div>
+      <div class="flex w-full flex-col gap-6 rounded-2xl border border-outline/40 bg-surface-container-low/70 p-5 shadow-lg shadow-black/20 backdrop-blur md:p-8">
+        <div class="flex flex-wrap items-center gap-3 border-b border-outline/30 pb-5">
+          <span class="grid h-12 w-12 place-items-center rounded-xl bg-surface-container-high ring-1 ring-white/10">
+            <img src="/icons/settings.svg" alt="" class="h-5 w-5" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-xl font-semibold tracking-tight text-on-background md:text-2xl">
+              General Settings
+            </h2>
+            <p class="text-sm text-on-surface-variant">
+              General behaviour of the addon.
+            </p>
           </div>
         </div>
+
+        <SyncribulletSettingsForm
+          currentSettings={currentSyncriBulletSettings}
+          updateSettings$={updateSyncriBulletSettings$}
+        />
       </div>
     );
   },

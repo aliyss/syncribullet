@@ -1,10 +1,10 @@
-import type { PickByArrays } from '~/utils/helpers/types';
+import type { PickByArrays } from '~/utils/helpers/generics';
 import type { ManifestBase, ManifestCatalogItemBase } from '~/utils/manifest';
 import { ManifestReceiverTypes } from '~/utils/manifest';
 import { ReceiverServerExtended } from '~/utils/receiver/receiver-server-extended';
 import type { IDs } from '~/utils/receiver/types/id';
-import type { MetaObject } from '~/utils/receiver/types/meta-object';
-import type { MetaPreviewObject } from '~/utils/receiver/types/meta-preview-object';
+import type { MetaObject } from '~/utils/receiver/types/stremio/meta-object';
+import type { MetaPreviewObject } from '~/utils/receiver/types/stremio/meta-preview-object';
 
 import { CINEMETA_BASE_URL } from './api/url';
 import { internalIds, receiverInfo } from './constants';

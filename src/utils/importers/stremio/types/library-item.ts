@@ -1,7 +1,9 @@
 import type { ImportCatalogEntityType } from '~/utils/importer/types/user-settings/import-catalogs';
+import type { IDs } from '~/utils/receiver/types/id';
 
 export interface StremioImportLibraryItem extends Record<string, unknown> {
   _id: string;
+  _syncIds?: Partial<IDs>;
   removed: boolean;
   temp: boolean;
   _ctime: number;

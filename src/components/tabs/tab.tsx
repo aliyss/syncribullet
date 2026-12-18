@@ -13,8 +13,11 @@ export default component$<TabProps>(
     const tabRef = useSignal<Element | undefined>(undefined);
 
     return (
-      <div class="flex flex-col gap-4 w-full">
-        <div class="flex flex-row gap-4" ref={tabRef}>
+      <div class="flex w-full flex-col gap-4">
+        <div
+          class="inline-flex w-full flex-row gap-1 overflow-x-auto rounded-2xl border border-outline/40 bg-surface-container-low/60 p-1"
+          ref={tabRef}
+        >
           {Object.values(tabs).map((tab) => (
             <button
               key={tab}
@@ -30,17 +33,22 @@ export default component$<TabProps>(
                   }
                 }, 300);
               }}
-              class={`${
+              class={`flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                 activeTab === tab
-                  ? 'bg-primary text-on-primary'
-                  : 'bg-secondary text-on-secondary'
-              } px-4 py-2`}
+                  ? 'bg-surface-container-highest text-on-background shadow-sm ring-1 ring-primary/30'
+                  : 'text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface'
+              }`}
             >
+              {activeTab === tab && (
+                <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+              )}
               {tab}
             </button>
           ))}
         </div>
-        <div class={`flex flex-col ${overflow ? 'h-80 overflow-scroll' : ''}`}>
+        <div
+          class={`flex flex-col ${overflow ? 'max-h-[34rem] overflow-y-auto pr-1' : ''}`}
+        >
           <Slot />
         </div>
       </div>

@@ -1,10 +1,10 @@
-import { component$ } from '@builder.io/qwik';
+import { component$, useSignal } from '@builder.io/qwik';
 import type { PropFunction } from '@builder.io/qwik';
+
+import { Button } from '~/components/buttons/button';
 
 import type { Senders } from '~/utils/sender/types/senders';
 import { senderInfo } from '~/utils/senders/stremio/constants';
-
-import SendersApplications from './senders-applications';
 
 export interface SendersSectionProps {
   url?: string;
@@ -12,23 +12,62 @@ export interface SendersSectionProps {
 }
 
 export default component$<SendersSectionProps>(({ onClick$, url }) => {
-  const senders = [senderInfo];
+  const copied = useSignal(false);
 
   return (
-    <div class="p-6 w-full max-w-2xl rounded-xl border shadow-xl border-outline/20 bg-secondary-container text-on-secondary-container">
-      <h2 class="w-full text-xl font-bold text-center md:text-3xl">Senders</h2>
-      <div class="flex flex-col gap-6 pt-5 md:flex-row">
-        <SendersApplications senders={senders} onClick$={onClick$} />
-      </div>
-      {url && (
-        <div class="flex flex-col gap-4 pt-5">
-          <input
-            class="py-2.5 px-3 h-10 font-sans text-lg font-normal rounded-lg border transition-all focus:border-2 bg-background/20 text-on-surface outline-solid outline-0"
-            value={url}
-            readOnly
-          />
+    <section class="rounded-2xl border border-outline/40 bg-gradient-to-br from-surface-container-low/80 to-surface-container/60 p-6 shadow-lg shadow-black/20 backdrop-blur md:p-8">
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-md">
+          <span class="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+            Step 2 · Install
+          </span>
+          <h2 class="mt-2 text-xl font-semibold tracking-tight text-on-background md:text-2xl">
+            Add to Stremio
+          </h2>
+          <p class="mt-1 text-sm text-on-surface-variant">
+            Your configuration is packed into the install link. Reinstall
+            whenever you change a setting.
+          </p>
         </div>
-      )}
-    </div>
+        <div class="flex w-full flex-col gap-3 md:w-80">
+          <Button
+            type="button"
+            backgroundColour="bg-primary"
+            borderColour="border-primary"
+            class="text-on-primary"
+            icon={senderInfo.icon}
+            onClick$={() => onClick$(senderInfo.id)}
+          >
+            Install in Stremio
+          </Button>
+          {url && (
+            <div class="flex items-center gap-2">
+              <input
+                class="w-full truncate font-mono text-xs"
+                value={url}
+                readOnly
+                aria-label="Install link"
+              />
+              <Button
+                type="button"
+                backgroundColour="bg-surface-container-high"
+                borderColour="border-outline/60"
+                class="shrink-0 text-on-surface"
+                onClick$={async () => {
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    copied.value = true;
+                  } catch {
+                    copied.value = false;
+                  }
+                }}
+              >
+                {copied.value ? 'Copied' : 'Copy'}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
   );
 });

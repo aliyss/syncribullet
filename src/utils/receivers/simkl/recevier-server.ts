@@ -1,37 +1,35 @@
-import { yearsToString } from '~/utils/helpers/date';
 import type {
   DeepWriteable,
   PickByArrays,
   RequireAtLeastOne,
   Year,
-} from '~/utils/helpers/types';
-import { ManifestReceiverTypes } from '~/utils/manifest';
+} from '~/utils/helpers/generics';
+import type { ManifestReceiverTypes } from '~/utils/manifest';
 import { ReceiverServer } from '~/utils/receiver/receiver-server';
-import type { IDSources, IDs } from '~/utils/receiver/types/id';
-import { createIDCatalogString } from '~/utils/receiver/types/id';
+import type { ReceiverSyncEventInput } from '~/utils/receiver/sync-event';
+import type { IDs } from '~/utils/receiver/types/id';
 import type { ManifestCatalogExtraParametersOptions } from '~/utils/receiver/types/manifest-types';
-import type { MetaObject } from '~/utils/receiver/types/meta-object';
-import type { MetaPreviewObject } from '~/utils/receiver/types/meta-preview-object';
+import type { MetaObject } from '~/utils/receiver/types/stremio/meta-object';
+import type { MetaPreviewObject } from '~/utils/receiver/types/stremio/meta-preview-object';
 
+import type { LibraryEvent, PlayerEvent } from '../../events/event';
 import { CinemetaServerReceiver } from '../cinemeta/receiver-server';
-import { CinemetaCatalogType } from '../cinemeta/types/catalog/catalog-type';
 import { KitsuAddonServerReceiver } from '../kitsu-addon/receiver-server';
-import { KitsuAddonCatalogType } from '../kitsu-addon/types/catalog/catalog-type';
 import { getSimklMetaPreviews } from './api/meta-previews';
-import { syncSimklMetaObject } from './api/sync';
+import { checkinSimklMetaObject, scrobbleSimkl } from './api/scrobble';
+import { syncSimklLibraryEvent } from './api/sync';
+import { defaultCatalogs, manifestCatalogItems } from './catalog-items';
 import {
-  defaultCatalogs,
   defaultImportCatalogs,
   defaultLiveSyncTypes,
   internalIds,
   liveSyncTypes,
-  manifestCatalogItems,
   receiverInfo,
   receiverTypeMapping,
   receiverTypeReverseMapping,
   syncIds,
 } from './constants';
-import { buildLibraryObjectUserDescription } from './meta/description';
+import { buildSimklMetaObject } from './meta/meta-object';
 import type { SimklCatalogStatus } from './types/catalog/catalog-status';
 import { SimklCatalogType } from './types/catalog/catalog-type';
 import type { SimklMCIT } from './types/manifest';
@@ -72,9 +70,6 @@ export class SimklServerReceiver extends ReceiverServer<SimklMCIT> {
   async _convertPreviewObjectToMetaPreviewObject(
     previewObject: SimklLibraryListEntry,
     oldType: SimklMCIT['receiverCatalogType'],
-
-    // options?: ManifestCatalogExtraParametersOptions,
-    // index?: number,
   ): Promise<MetaPreviewObject> {
     const meta = await this._convertObjectToMetaObject(
       previewObject,
@@ -108,120 +103,12 @@ export class SimklServerReceiver extends ReceiverServer<SimklMCIT> {
     _oldType: SimklCatalogType,
     potentialType: ManifestReceiverTypes,
   ): Promise<MetaObject> {
-    let newIds: RequireAtLeastOne<IDs> | undefined;
-    let cinemetaCatalogType;
-    let kitsuAddonCatalogType;
-
-    let meta: MetaObject | undefined;
-
-    if ('movie' in object) {
-      newIds = object.movie.ids;
-      const manifestCatalogType = ManifestReceiverTypes.MOVIE;
-      cinemetaCatalogType = CinemetaCatalogType.MOVIE;
-      kitsuAddonCatalogType = KitsuAddonCatalogType.ANIME;
-
-      const id = createIDCatalogString(object.movie.ids);
-      if (!id) {
-        throw new Error('No ID found!');
-      }
-
-      const partialMeta = {
-        id,
-        name: object.movie.title,
-        type: manifestCatalogType,
-        releaseInfo: yearsToString(object.movie.year, undefined),
-        poster: 'https://simkl.in/posters/' + object.movie.poster + '_0.jpg',
-        description: buildLibraryObjectUserDescription(object),
-      } satisfies MetaObject;
-      meta = partialMeta;
-    } else if ('show' in object) {
-      newIds = object.show.ids;
-      const manifestCatalogType = ManifestReceiverTypes.SERIES;
-      cinemetaCatalogType = CinemetaCatalogType.SERIES;
-      kitsuAddonCatalogType = KitsuAddonCatalogType.ANIME;
-
-      if ('anime_type' in object) {
-        if (['movie', 'music video', 'special'].includes(object.anime_type)) {
-          cinemetaCatalogType = CinemetaCatalogType.MOVIE;
-        }
-      }
-
-      const id = createIDCatalogString(object.show.ids);
-      if (!id) {
-        throw new Error('No ID found!');
-      }
-
-      const partialMeta = {
-        id,
-        name: object.show.title,
-        type: manifestCatalogType,
-        releaseInfo: object.show.year?.toString() as Year,
-        poster: 'https://simkl.in/posters/' + object.show.poster + '_0.jpg',
-        background: object.show.fanart ?? undefined,
-        description: buildLibraryObjectUserDescription(object),
-      } satisfies MetaObject;
-      meta = partialMeta;
-    }
-
-    if (newIds) {
-      let response;
-
-      if (newIds.kitsu && kitsuAddonCatalogType) {
-        try {
-          const usableIds = newIds as RequireAtLeastOne<IDs> &
-            Pick<IDs, IDSources.KITSU>;
-          response = await this.kitsuAddonServerReceiver.getMetaObject(
-            usableIds,
-            kitsuAddonCatalogType,
-            potentialType,
-          );
-        } catch (e) {
-          if (e instanceof Error && e.message.includes('Not found')) {
-            // Do nothing
-          } else if (e instanceof Error && e.message.includes('meta object')) {
-            console.error(e.message);
-          } else {
-            console.error(e);
-          }
-        }
-      }
-
-      if (!response && newIds.imdb && cinemetaCatalogType) {
-        // Required to satisfy TypeScript
-        const usableIds = newIds as RequireAtLeastOne<IDs> &
-          Pick<IDs, IDSources.IMDB>;
-        try {
-          response = await this.cinemetaServerReceiver.getMetaObject(
-            usableIds,
-            cinemetaCatalogType,
-            potentialType,
-          );
-        } catch (e) {
-          if (e instanceof Error && e.message.includes('Not found')) {
-            // Do nothing
-          } else if (e instanceof Error && e.message.includes('meta object')) {
-            console.error(e.message);
-          } else {
-            // console.error(e);
-          }
-        }
-      }
-
-      if (response) {
-        meta = {
-          ...(meta as any),
-          ...response,
-          trailers: [...(response.trailers ?? []), ...(meta?.trailers ?? [])],
-          description: meta?.description + '\n' + (response.description ?? ''),
-        };
-      }
-    }
-
-    if (!meta) {
-      throw new Error('No meta found!');
-    }
-
-    return meta;
+    return buildSimklMetaObject(
+      object,
+      potentialType,
+      this.kitsuAddonServerReceiver,
+      this.cinemetaServerReceiver,
+    );
   }
 
   async _getMetaPreviews(
@@ -258,21 +145,50 @@ export class SimklServerReceiver extends ReceiverServer<SimklMCIT> {
   _getMetaObject(
     ids: PickByArrays<IDs, SimklMCIT['syncIds']>,
     type: SimklMCIT['receiverCatalogType'],
-    // potentialTypes: AnilistMCIT['receiverCatalogType'][],
   ): Promise<SimklLibraryListEntry> {
     console.log('SimklServerReceiver -> _getMetaObject -> id', ids, type);
     throw new Error('Method not implemented.');
   }
 
-  async _syncMetaObject(ids: {
-    ids: PickByArrays<IDs, SimklMCIT['syncIds']>;
-    count:
-      | {
-          season: number;
-          episode: number;
-        }
-      | undefined;
-  }): Promise<void> {
-    await syncSimklMetaObject(ids, this.userSettings);
+  async _syncMetaObject(
+    ids: {
+      ids: PickByArrays<IDs, SimklMCIT['syncIds']>;
+      count:
+        | {
+            season: number;
+            episode: number;
+          }
+        | undefined;
+    },
+    _type: SimklMCIT['receiverCatalogType'] | undefined,
+    potentialType: ManifestReceiverTypes,
+  ): Promise<void> {
+    await checkinSimklMetaObject(
+      {
+        ids: ids.ids,
+        count: ids.count,
+        type: potentialType,
+      },
+      this.userSettings,
+    );
+  }
+
+  protected async _syncPlayerEvent(
+    input: ReceiverSyncEventInput<SimklMCIT, PlayerEvent>,
+  ): Promise<void> {
+    await scrobbleSimkl(
+      {
+        event: input.event,
+        ids: input.ids,
+        count: input.event.count,
+      },
+      this.userSettings,
+    );
+  }
+
+  protected async _syncLibraryEvent(
+    input: ReceiverSyncEventInput<SimklMCIT, LibraryEvent>,
+  ): Promise<void> {
+    await syncSimklLibraryEvent(input.event, input.ids, this.userSettings);
   }
 }

@@ -27,6 +27,9 @@
     "start:dev": "vite --open --mode ssr",
     "start:dev-logging": "NODE_OPTIONS=\"--import ./instrument.mjs\" npm run start:dev",
     "start:local": "ORIGIN=http://127.0.0.1:3000 node server/entry.express",
+    "test": "vitest run",
+    "test:meta": "vitest run tests/meta",
+    "test.watch": "vitest",
     "qwik": "qwik"
   },
   "devDependencies": {
@@ -57,10 +60,10 @@
     "tailwindcss": "^4.1.7",
     "typescript": "5.4.5",
     "vite": "5.3.5",
-    "vite-tsconfig-paths": "^4.2.1"
+    "vite-tsconfig-paths": "^4.2.1",
+    "vitest": "^1.6.1"
   },
   "dependencies": {
-    "undici": "*",
     "@sentry/node": "^9.3.0",
     "@sentry/profiling-node": "^9.3.0",
     "@sentry/vite-plugin": "^3.2.1",
@@ -72,6 +75,7 @@
     "express": "4.20.0",
     "lz-string": "^1.5.0",
     "node-fpe": "^2.0.3",
-    "pako": "^1.0.6"
+    "pako": "^1.0.6",
+    "undici": "*"
   }
 }

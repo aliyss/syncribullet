@@ -1,19 +1,12 @@
-import { yearsToString } from '~/utils/helpers/date';
-import type {
-  PickByArrays,
-  RequireAtLeastOne,
-  Year,
-} from '~/utils/helpers/types';
-import { ManifestReceiverTypes } from '~/utils/manifest';
+import type { PickByArrays, RequireAtLeastOne } from '~/utils/helpers/generics';
 import { getMappingIdsHaglund } from '~/utils/mappings/haglund';
 import { getMappingIdsToKitsu } from '~/utils/mappings/kitsu';
 import { ReceiverServer } from '~/utils/receiver/receiver-server';
 import { IDSources } from '~/utils/receiver/types/id';
 import type { IDs } from '~/utils/receiver/types/id';
-import { createIDCatalogString } from '~/utils/receiver/types/id';
 import type { ManifestCatalogExtraParametersOptions } from '~/utils/receiver/types/manifest-types';
-import type { MetaObject } from '~/utils/receiver/types/meta-object';
-import type { MetaPreviewObject } from '~/utils/receiver/types/meta-preview-object';
+import type { MetaObject } from '~/utils/receiver/types/stremio/meta-object';
+import type { MetaPreviewObject } from '~/utils/receiver/types/stremio/meta-preview-object';
 
 import { KitsuAddonServerReceiver } from '../kitsu-addon/receiver-server';
 import { getAnilistCurrentUser } from './api/current-user';
@@ -32,7 +25,8 @@ import {
   receiverTypeReverseMapping,
   syncIds,
 } from './constants';
-import { buildLibraryObjectUserDescription } from './meta/description';
+import { buildAnilistMetaObject } from './meta/meta-object';
+import { buildAnilistMetaPreview } from './meta/preview-object';
 import type { AnilistLibraryListEntry } from './types/anilist/library';
 import type { AnilistCatalogStatus } from './types/catalog/catalog-status';
 import { AnilistCatalogType } from './types/catalog/catalog-type';
@@ -52,6 +46,7 @@ export class AnilistServerReceiver extends ReceiverServer<AnilistMCIT> {
   defaultLiveSyncTypes = defaultLiveSyncTypes;
 
   kitsuAddonServerReceiver: KitsuAddonServerReceiver;
+  protected usesPlayerProgress = true;
 
   constructor() {
     super();
@@ -86,102 +81,21 @@ export class AnilistServerReceiver extends ReceiverServer<AnilistMCIT> {
 
   async _convertPreviewObjectToMetaPreviewObject(
     previewObject: AnilistLibraryListEntry,
-    // oldType: AnilistMCIT['receiverCatalogType'],
-    // options?: ManifestCatalogExtraParametersOptions,
-    // index?: number,
   ): Promise<MetaPreviewObject> {
-    const meta = await this._convertObjectToMetaObject(
-      previewObject,
-      // undefined,
-      // oldType,
-      // this.receiverTypeMapping[oldType],
-    );
+    const meta = await this._convertObjectToMetaObject(previewObject);
 
-    return {
-      id: meta.id,
-      type: meta.type,
-      releaseInfo: meta.releaseInfo as Year,
-      name: meta.name,
-      logo: meta.logo,
-      background: meta.background,
-      poster: meta.poster,
-      posterShape: meta.posterShape,
-      imdbRating: meta.imdbRating,
-      links: meta.links,
-      genres: meta.genres,
-      description: meta.description,
-      trailers: meta.trailers,
-    };
+    return buildAnilistMetaPreview(meta);
   }
 
   async _convertObjectToMetaObject(
     object: AnilistLibraryListEntry,
-    // oldIds:
-    //   | PickByArrays<IDs, DeepWriteable<AnilistServerReceiver['internalIds']>>
-    //   | undefined,
-    // oldType: AnilistCatalogType,
-    // potentialType: ManifestReceiverTypes,
   ): Promise<MetaObject> {
-    // const kitsuAddonCatalogType = KitsuAddonCatalogType.ANIME;
-
     const mappingIds = await this.getMappingIds(
       object.media.id.toString(),
       IDSources.ANILIST,
     );
-    const newIds = {
-      anilist: object.media.id,
-      mal: object.media.idMal,
-      ...mappingIds,
-    } as RequireAtLeastOne<IDs>;
 
-    if (newIds.kitsu && object.media.isAdult) {
-      newIds['kitsu-nsfw'] = newIds.kitsu;
-    }
-
-    const manifestCatalogType =
-      object.media.format?.toUpperCase() === 'MOVIE' ||
-      (object.media.isAdult && object.media.format?.toUpperCase() === 'OVA')
-        ? ManifestReceiverTypes.MOVIE
-        : ManifestReceiverTypes.SERIES;
-
-    const id = createIDCatalogString(newIds);
-
-    if (!id) {
-      throw new Error('No ID found!');
-    }
-
-    const meta: MetaObject | undefined = {
-      id,
-      name:
-        object.media.title.userPreferred ??
-        object.media.title.english ??
-        object.media.title.native,
-      type: manifestCatalogType,
-      logo: newIds.imdb
-        ? `https://images.metahub.space/logo/medium/${newIds.imdb}/img`
-        : undefined,
-      releaseInfo: yearsToString(
-        object.media.startDate?.year,
-        object.media.endDate?.year,
-      ) as any,
-      poster: object.media.coverImage.large,
-      background: object.media.bannerImage || undefined,
-      genres: [...object.media.genres, ...object.media.tags.map((o) => o.name)],
-      imdbRating: (object.media.averageScore / 10).toString(),
-      posterShape: 'poster',
-      description: buildLibraryObjectUserDescription(object),
-      trailers:
-        object.media.trailer?.id && object.media.trailer.site === 'youtube'
-          ? [
-              {
-                source: object.media.trailer.id,
-                type: 'Trailer',
-              },
-            ]
-          : [],
-    } satisfies MetaObject;
-
-    return meta;
+    return buildAnilistMetaObject(object, mappingIds);
   }
 
   async _getMetaPreviews(
@@ -279,7 +193,9 @@ export class AnilistServerReceiver extends ReceiverServer<AnilistMCIT> {
       };
     } else if (
       status === 'CURRENT' &&
-      (ids.count?.episode || 1) >= currentProgressMedia.Media.episodes &&
+      ids.count &&
+      currentProgressMedia.Media.episodes > 0 &&
+      ids.count.episode >= currentProgressMedia.Media.episodes &&
       currentProgressMedia.Media.status === 'FINISHED'
     ) {
       status = 'COMPLETED';

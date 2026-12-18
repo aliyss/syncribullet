@@ -59,7 +59,13 @@ export type ManifestCatalogItem<MCIT extends ReceiverMCITypes> =
     id: SyncribulletManifestCatalogItemId<MCIT>;
   };
 
-export type ManifestResourceType = 'catalog' | 'meta' | 'subtitles' | 'stream';
+export type ManifestResourceType =
+  | 'catalog'
+  | 'meta'
+  | 'subtitles'
+  | 'stream'
+  | 'player'
+  | 'library';
 
 export type ManifestResource<
   MRT extends ManifestResourceType = ManifestResourceType,
@@ -95,6 +101,17 @@ export interface ManifestBase<MCIB extends ManifestCatalogItemBase> {
 export interface Manifest<MCIT extends ReceiverMCITypes>
   extends ManifestBase<ManifestCatalogItem<MCIT>> {}
 
+const META_ID_PREFIXES = [
+  'kitsu-nsfw:',
+  'kitsu:',
+  'anilist:',
+  'mal:',
+  'tmdb:',
+  'tvdb:',
+  'simkl:',
+];
+const EVENT_ID_PREFIXES = ['tt', ...META_ID_PREFIXES];
+
 export const manifest: Manifest<ReceiverMCITypes> = {
   id: `com.aliyss.syncribullet`,
   name: 'syncribullet',
@@ -111,17 +128,27 @@ export const manifest: Manifest<ReceiverMCITypes> = {
         ManifestReceiverTypes.SERIES,
         ManifestReceiverTypes.ANIME,
       ],
-      idPrefixes: [
-        'kitsu-nsfw:',
-        'kitsu:',
-        'anilist:',
-        'mal:',
-        'tmdb:',
-        'tvdb:',
-        'simkl:',
-      ],
+      idPrefixes: META_ID_PREFIXES,
     },
     'subtitles',
+    {
+      name: 'player',
+      types: [
+        ManifestReceiverTypes.MOVIE,
+        ManifestReceiverTypes.SERIES,
+        ManifestReceiverTypes.ANIME,
+      ],
+      idPrefixes: EVENT_ID_PREFIXES,
+    },
+    {
+      name: 'library',
+      types: [
+        ManifestReceiverTypes.MOVIE,
+        ManifestReceiverTypes.SERIES,
+        ManifestReceiverTypes.ANIME,
+      ],
+      idPrefixes: EVENT_ID_PREFIXES,
+    },
   ],
   types: [
     ManifestReceiverTypes.MOVIE,

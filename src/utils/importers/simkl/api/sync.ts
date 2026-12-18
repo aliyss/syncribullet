@@ -1,5 +1,6 @@
 import { axiosInstance } from '~/utils/axios/client-cache';
 import { createSimklHeaders } from '~/utils/receivers/simkl/api/headers';
+import { createSimklUrl } from '~/utils/receivers/simkl/api/url';
 import type {
   SimklMovieAddToList,
   SimklShowAddToList,
@@ -16,11 +17,11 @@ export async function syncSimklLibraryItems(
     throw new Error('No auth provided');
   }
 
-  const url = `https://api.simkl.com/sync/history/`;
+  const url = createSimklUrl('/sync/history/', auth.client_id);
 
   const response = await axiosInstance<SyncResponse>(url, {
     method: 'POST',
-    headers: createSimklHeaders(auth),
+    headers: createSimklHeaders({ access_token: auth.access_token }),
     data: items,
   });
   if (!response.status.toString().startsWith('2')) {
@@ -37,11 +38,11 @@ export async function syncSimklLibraryItemsAddToLibrary(
     throw new Error('No auth provided');
   }
 
-  const url = `https://api.simkl.com/sync/add-to-list/`;
+  const url = createSimklUrl('/sync/add-to-list/', auth.client_id);
 
   const response = await axiosInstance<SyncResponse>(url, {
     method: 'POST',
-    headers: createSimklHeaders(auth),
+    headers: createSimklHeaders({ access_token: auth.access_token }),
     data: items,
   });
   if (!response.status.toString().startsWith('2')) {

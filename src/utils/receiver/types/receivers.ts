@@ -24,7 +24,12 @@ export enum ExtendedReceivers {
 
 export type AllReceivers = Receivers | ExtendedReceivers;
 
-export type ReceiverMCITypes = SimklMCIT | AnilistMCIT | KitsuMCIT | TVTimeMCIT | MDBListMCIT;
+export type ReceiverMCITypes =
+  | SimklMCIT
+  | AnilistMCIT
+  | KitsuMCIT
+  | TVTimeMCIT
+  | MDBListMCIT;
 export type ExtendedReceiverMCITypes = CinemetaMCIT | KitsuAddonMCIT;
 
 export type ReceiverClients = ReceiverClient<ReceiverMCITypes>;

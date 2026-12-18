@@ -1,5 +1,5 @@
 import { axiosCache } from '~/utils/axios/cache';
-import type { RequireAtLeastOne } from '~/utils/helpers/types';
+import type { RequireAtLeastOne } from '~/utils/helpers/generics';
 import type { IDs } from '~/utils/receiver/types/id';
 import { IDSources } from '~/utils/receiver/types/id';
 
@@ -49,8 +49,8 @@ export async function getMappingIdsKitsu(
           break;
       }
     }
-  } catch (e) {
-    console.log(e);
+  } catch {
+    // Some Kitsu entries have no mappings.
   }
 
   return mapping;
@@ -102,8 +102,7 @@ export async function getMappingIdsToKitsu(
       }
     }
     throw new Error('No data found!');
-  } catch (e) {
-    console.log(e);
+  } catch {
     throw new Error('Failed to fetch ids from Haglund API!');
   }
 }

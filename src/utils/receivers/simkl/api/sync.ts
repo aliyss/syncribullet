@@ -1,58 +1,77 @@
-import { axiosInstance } from '~/utils/axios/cache';
 import type { IDs } from '~/utils/receiver/types/id';
 
+import type { LibraryEvent } from '../../../events/event';
 import type { SimklUserSettings } from '../types/user-settings';
-import { createSimklHeaders } from './headers';
+import {
+  type SimklSeason,
+  type SimklWriteIds,
+  buildSimklIds,
+  buildSimklSeasons,
+  isSimklMovie,
+} from './media';
+import { postSimkl } from './request';
 
-export async function syncSimklMetaObject(
-  ids: {
-    ids: Partial<IDs>;
-    count:
-      | {
-          season: number;
-          episode: number;
-        }
-      | undefined;
-  },
+type SimklListItem = {
+  ids: SimklWriteIds;
+  to?: string;
+  status?: string;
+  seasons?: SimklSeason[];
+};
+
+type SimklListBody = {
+  movies?: SimklListItem[];
+  shows?: SimklListItem[];
+};
+
+function buildListPayload(
+  event: LibraryEvent,
+  ids: SimklWriteIds,
+): { path: string; data: SimklListBody } | null {
+  const movie = isSimklMovie(event.type);
+  const key = movie ? 'movies' : 'shows';
+  const item: SimklListItem = { ids };
+
+  if (event.action === 'libraryAdd') {
+    item.to = 'plantowatch';
+    return { path: '/sync/add-to-list', data: { [key]: [item] } };
+  }
+
+  if (event.action === 'libraryRemove') {
+    return { path: '/sync/history/remove', data: { [key]: [item] } };
+  }
+
+  if (event.action === 'watched') {
+    if (!movie) {
+      if (event.episodes.length) {
+        item.seasons = buildSimklSeasons(event.episodes);
+      } else {
+        item.status = 'completed';
+      }
+    }
+    return { path: '/sync/history', data: { [key]: [item] } };
+  }
+
+  if (!movie && event.episodes.length) {
+    item.seasons = buildSimklSeasons(event.episodes);
+  }
+  return { path: '/sync/history/remove', data: { [key]: [item] } };
+}
+
+export async function syncSimklLibraryEvent(
+  event: LibraryEvent,
+  ids: Partial<IDs>,
   userConfig: SimklUserSettings,
 ): Promise<void> {
   if (!userConfig.auth) {
     throw new Error('No user config! This should not happen!');
   }
-  let data: Record<string, any> = {
-    title: undefined,
-    ids: ids.ids,
-  };
-
-  if (ids.count) {
-    data['seasons'] = [
-      {
-        number: ids.count.season,
-        episodes: [
-          {
-            number: ids.count.episode,
-          },
-        ],
-      },
-    ];
-    data = {
-      shows: [data],
-    };
-  } else {
-    data = {
-      movies: [data],
-    };
+  const payload = buildListPayload(event, buildSimklIds(ids));
+  if (!payload) {
+    return;
   }
-
-  try {
-    const response = await axiosInstance(`https://api.simkl.com/sync/history`, {
-      method: 'POST',
-      headers: createSimklHeaders(userConfig.auth),
-      data,
-    });
-    return await response.data;
-  } catch (e) {
-    console.error(e);
-    throw new Error('Failed to fetch data from Simkl API!');
-  }
+  await postSimkl({
+    path: payload.path,
+    auth: userConfig.auth,
+    data: payload.data,
+  });
 }

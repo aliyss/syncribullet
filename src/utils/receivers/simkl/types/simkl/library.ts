@@ -1,4 +1,4 @@
-import type { RequireAtLeastOne } from '~/utils/helpers/types';
+import type { RequireAtLeastOne } from '~/utils/helpers/generics';
 import type { IDs } from '~/utils/receiver/types/id';
 
 import type { SimklCatalogStatus } from '../catalog/catalog-status';

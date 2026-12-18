@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@builder.io/qwik-city';
 
-import { decryptCompressToUserConfigBuildMinifiedStrings } from '~/utils/config/buildReceiversFromUrl';
-import { buildReceiversFromUserConfigBuildMinifiedStrings } from '~/utils/config/buildServerReceivers';
+import { decryptCompressToUserConfigBuildMinifiedStrings } from '~/utils/config/build-receivers-from-url';
+import { buildReceiversFromUserConfigBuildMinifiedStrings } from '~/utils/config/build-server-receivers';
 import { manifest } from '~/utils/manifest';
 import type { ManifestResource } from '~/utils/manifest';
 import { ReceiverServerExtended } from '~/utils/receiver/receiver-server-extended';

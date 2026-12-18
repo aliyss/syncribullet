@@ -1,4 +1,4 @@
-import type { Without } from '~/utils/helpers/types';
+import type { Without } from '~/utils/helpers/generics';
 
 export interface CharacterName {
   first: string; // The given name

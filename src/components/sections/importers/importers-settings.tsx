@@ -2,7 +2,7 @@ import { component$, useSignal } from '@builder.io/qwik';
 import type { PropFunction } from '@builder.io/qwik';
 
 import ImportSettings from '~/components/forms/import-settings';
-import StremioLogin from '~/components/forms/stremio-login';
+import StremioLogin from '~/components/forms/logins/stremio';
 
 import type { KnownNoSerialize } from '~/utils/helpers/qwik-types';
 import {
@@ -48,14 +48,31 @@ export default component$<ImportersSettingsProps>(
     >([]);
 
     return (
-      <div class="p-6 w-full max-w-2xl rounded-xl border shadow-xl border-outline/20 bg-secondary-container flex flex-col">
-        <h2 class="w-full text-xl font-bold text-center md:text-xl">
-          From {currentImporter.importerInfo.text} to{' '}
-          {currentReceiver.receiverInfo.text}
-        </h2>
-        <div class="flex flex-col gap-6 pt-5 md:flex-row">
-          <div class="flex flex-col gap-4 w-full text-center">
-            <div class="flex flex-col gap-2 items-center pt-1 text-on-background">
+      <div class="flex w-full flex-col gap-6 rounded-2xl border border-outline/40 bg-surface-container-low/70 p-5 shadow-lg shadow-black/20 backdrop-blur md:p-8">
+        <div class="flex flex-wrap items-center gap-3 border-b border-outline/30 pb-5">
+          <span class="grid h-12 w-12 place-items-center rounded-xl bg-white/5 ring-1 ring-white/10">
+            <img
+              src={currentImporter.importerInfo.icon}
+              alt=""
+              class="h-6 w-6 object-contain"
+            />
+          </span>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-xl font-semibold tracking-tight text-on-background md:text-2xl">
+              From {currentImporter.importerInfo.text} to{' '}
+              {currentReceiver.receiverInfo.text}
+            </h2>
+            <p class="text-sm text-on-surface-variant">
+              Move your library between services.
+            </p>
+          </div>
+          <span class="rounded-full border border-outline/50 px-3 py-1 text-xs text-on-surface-variant">
+            Import
+          </span>
+        </div>
+        <div class="flex w-full flex-col">
+          <div class="flex w-full flex-col">
+            <div class="flex w-full flex-col gap-2 text-on-background">
               {currentImporter.userSettings &&
               view.value === ImportersSettingsView.SETTINGS &&
               // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition

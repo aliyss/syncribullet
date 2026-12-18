@@ -1,6 +1,6 @@
-import type { RequireAtLeastOne } from '~/utils/helpers/types';
+import type { RequireAtLeastOne } from '~/utils/helpers/generics';
+import { createIDsFromCatalogString } from '~/utils/receiver/types/catalog-id';
 import { type IDs } from '~/utils/receiver/types/id';
-import { createIDsFromCatalogString } from '~/utils/receiver/types/id';
 
 import type { SimklIds } from '../types/simkl/library';
 

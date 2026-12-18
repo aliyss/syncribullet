@@ -4,7 +4,16 @@ export function createTVTimeHeaders(
   auth: TVTimeUserSettings['auth'],
   limit?: string,
   lastKey?: string,
-) {
+): {
+  'content-type': null;
+  locale: string;
+  'country-code': string;
+  Accept: string;
+  'client-version': string;
+  authorization: string | undefined;
+  'Page-Limit': string | undefined;
+  'Page-Last-Key': string | undefined;
+} {
   return {
     'content-type': null,
     locale: 'en',

@@ -1,18 +1,18 @@
-import { buildUserConfigBuildFromUserConfigBuildMinifiedString } from '../config/buildReceiversFromUrl';
-import type { UserConfigBuildMinifiedString } from '../config/types';
-import { exists } from '../helpers/array';
-import type { PickByArrays, RequireAtLeastOne } from '../helpers/types';
-import { ManifestReceiverTypes } from '../manifest';
-import { Receiver } from './receiver';
-import { type IDSources, type IDs, testMaybeAnime } from './types/id';
+import { buildUserConfigBuildFromUserConfigBuildMinifiedString } from '../config/build-receivers-from-url';
+import type { UserConfigBuildMinifiedString } from '../config/user-config';
+import type { PickByArrays, RequireAtLeastOne } from '../helpers/generics';
+import type { ManifestReceiverTypes } from '../manifest';
+import { EventReceiverServer } from './event-server';
+import type { Receiver } from './receiver';
+import { convertManifestTypeToLibraryType } from './sync-event';
+import type { IDSources, IDs } from './types/id';
 import type {
   ManifestCatalogExtraParametersOptions,
-  ManifestReceiverTypesMapping,
   ManifestReceiverTypesReverseMapping,
 } from './types/manifest-types';
-import type { MetaObject } from './types/meta-object';
-import type { MetaPreviewObject } from './types/meta-preview-object';
 import type { ReceiverMCITypes } from './types/receivers';
+import type { MetaObject } from './types/stremio/meta-object';
+import type { MetaPreviewObject } from './types/stremio/meta-preview-object';
 
 export type ReceiverServerConfig<RMPO, RPO> = {
   metaPreviewObject: RMPO;
@@ -21,12 +21,8 @@ export type ReceiverServerConfig<RMPO, RPO> = {
 
 export abstract class ReceiverServer<
   MCIT extends ReceiverMCITypes,
-> extends Receiver<MCIT> {
+> extends EventReceiverServer<MCIT> {
   abstract internalIds: Readonly<Readonly<IDSources[]>[]>;
-  abstract syncIds: Readonly<Readonly<IDSources[]>[]>;
-  abstract receiverTypeMapping: ManifestReceiverTypesMapping<
-    MCIT['receiverCatalogType']
-  >;
   abstract receiverTypeReverseMapping: ManifestReceiverTypesReverseMapping<
     MCIT['receiverCatalogType']
   >;
@@ -76,20 +72,6 @@ export abstract class ReceiverServer<
     potentialTypes: MCIT['receiverCatalogType'][],
   ): Promise<MCIT['receiverServerConfig']['metaObject'] | undefined>;
 
-  abstract _syncMetaObject(
-    ids: {
-      ids: PickByArrays<IDs, MCIT['syncIds']>;
-      count:
-        | {
-            season: number;
-            episode: number;
-          }
-        | undefined;
-    },
-    type: MCIT['receiverCatalogType'] | undefined,
-    potentialTypes: ManifestReceiverTypes,
-  ): Promise<void>;
-
   abstract _convertPreviewObjectToMetaPreviewObject(
     previewObject: MCIT['receiverServerConfig']['metaPreviewObject'],
     type: MCIT['receiverCatalogType'],
@@ -104,18 +86,6 @@ export abstract class ReceiverServer<
     potentialTypes: ManifestReceiverTypes,
   ): Promise<MetaObject>;
 
-  private convertManifestTypeToLibraryType(
-    type?: ManifestReceiverTypes,
-  ): MCIT['receiverCatalogType'][] {
-    return Object.entries(this.receiverTypeMapping)
-      .map(([key, value]) => {
-        if (value === type) {
-          return key as MCIT['receiverCatalogType'];
-        }
-      })
-      .filter(exists);
-  }
-
   public async getMetaPreviews(
     type: MCIT['receiverCatalogType'],
     status: MCIT['receiverCatalogStatus'],
@@ -124,7 +94,10 @@ export abstract class ReceiverServer<
   ): Promise<MetaPreviewObject[]> {
     const result = await this._getMetaPreviews(
       type,
-      this.convertManifestTypeToLibraryType(potentialType),
+      convertManifestTypeToLibraryType<MCIT>(
+        this.receiverTypeMapping,
+        potentialType,
+      ),
       status,
       options,
     );
@@ -152,7 +125,10 @@ export abstract class ReceiverServer<
     const result = await this._getMetaObject(
       ids,
       type,
-      this.convertManifestTypeToLibraryType(potentialType),
+      convertManifestTypeToLibraryType<MCIT>(
+        this.receiverTypeMapping,
+        potentialType,
+      ),
     );
     if (!result) {
       return;
@@ -163,31 +139,5 @@ export abstract class ReceiverServer<
       type,
       potentialType,
     );
-  }
-
-  public async syncMetaObject(
-    ids: {
-      ids: PickByArrays<IDs, MCIT['syncIds']>;
-      count:
-        | {
-            season: number;
-            episode: number;
-          }
-        | undefined;
-    },
-    type: MCIT['receiverCatalogType'] | undefined,
-    potentialType: ManifestReceiverTypes,
-  ): Promise<void> {
-    const syncTypes = this.getLiveSyncTypes(this.userSettings.liveSync);
-    if (
-      testMaybeAnime(ids.ids) &&
-      !syncTypes.includes(ManifestReceiverTypes.ANIME)
-    ) {
-      return;
-    }
-    if (!syncTypes.includes(potentialType)) {
-      return;
-    }
-    return await this._syncMetaObject(ids, type, potentialType);
   }
 }

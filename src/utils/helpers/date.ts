@@ -1,4 +1,4 @@
-import type { Year } from './types';
+import type { Year } from './generics';
 
 export const yearsToString = <
   SY extends Year | number | undefined,

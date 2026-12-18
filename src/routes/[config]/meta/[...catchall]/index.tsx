@@ -4,12 +4,12 @@ import type { RequestHandler } from '@builder.io/qwik-city';
 
 // import { ALLOWED_ORIGINS } from '~/utils/auth/stremio';
 import type { MetaCatchAll } from '~/utils/catchall/types/meta';
-import { decryptCompressToUserConfigBuildMinifiedStrings } from '~/utils/config/buildReceiversFromUrl';
-import { buildReceiversFromUserConfigBuildMinifiedStrings } from '~/utils/config/buildServerReceivers';
+import { decryptCompressToUserConfigBuildMinifiedStrings } from '~/utils/config/build-receivers-from-url';
+import { buildReceiversFromUserConfigBuildMinifiedStrings } from '~/utils/config/build-server-receivers';
 import { exists } from '~/utils/helpers/array';
-import type { PickByArrays } from '~/utils/helpers/types';
+import type { PickByArrays } from '~/utils/helpers/generics';
+import { createIDsFromCatalogString } from '~/utils/receiver/types/catalog-id';
 import type { IDSources, IDs } from '~/utils/receiver/types/id';
-import { createIDsFromCatalogString } from '~/utils/receiver/types/id';
 import { KitsuAddonServerReceiver } from '~/utils/receivers/kitsu-addon/receiver-server';
 
 export const onGet: RequestHandler = async ({ json, params, env, headers }) => {

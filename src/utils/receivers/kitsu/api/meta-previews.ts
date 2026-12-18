@@ -1,4 +1,4 @@
-import { axiosCache } from '~/utils/axios/cache';
+import { axiosLibraryCache } from '~/utils/axios/cache';
 import { exists } from '~/utils/helpers/array';
 
 import type { KitsuCatalogStatus } from '../types/catalog/catalog-status';
@@ -44,8 +44,8 @@ export const getKitsuMetaPreviews = async (
   ].join('&')}`;
 
   try {
-    const response = await axiosCache(url, {
-      id: `kitsu-${type}-${status}-${currentUser.id}-${
+    const response = await axiosLibraryCache(url, {
+      id: `kitsu-${type}-${status}-${currentUser.id}-${userConfig.auth?.access_token ?? ''}-${
         !genre ? chunk : undefined
       }-${!genre ? perChunk : undefined}`,
       method: 'GET',

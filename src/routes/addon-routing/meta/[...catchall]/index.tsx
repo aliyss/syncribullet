@@ -5,9 +5,9 @@ import type { RequestHandler } from '@builder.io/qwik-city';
 // import { ALLOWED_ORIGINS } from '~/utils/auth/stremio';
 import type { MetaCatchAll } from '~/utils/catchall/types/meta';
 import { exists } from '~/utils/helpers/array';
-import type { PickByArrays } from '~/utils/helpers/types';
+import type { PickByArrays } from '~/utils/helpers/generics';
+import { createIDsFromCatalogString } from '~/utils/receiver/types/catalog-id';
 import type { IDSources, IDs } from '~/utils/receiver/types/id';
-import { createIDsFromCatalogString } from '~/utils/receiver/types/id';
 import { CinemetaServerReceiver } from '~/utils/receivers/cinemeta/receiver-server';
 import { KitsuAddonServerReceiver } from '~/utils/receivers/kitsu-addon/receiver-server';
 

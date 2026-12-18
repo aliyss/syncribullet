@@ -7,8 +7,8 @@ import type { RequestHandler } from '@builder.io/qwik-city';
 // import { ALLOWED_ORIGINS } from '~/utils/auth/stremio';
 import { buildCatchAllParams } from '~/utils/catchall/params';
 import type { CatalogCatchAll } from '~/utils/catchall/types/catalog';
-import { decryptCompressToUserConfigBuildMinifiedStrings } from '~/utils/config/buildReceiversFromUrl';
-import { buildReceiversFromUserConfigBuildMinifiedStrings } from '~/utils/config/buildServerReceivers';
+import { decryptCompressToUserConfigBuildMinifiedStrings } from '~/utils/config/build-receivers-from-url';
+import { buildReceiversFromUserConfigBuildMinifiedStrings } from '~/utils/config/build-server-receivers';
 import { exists } from '~/utils/helpers/array';
 import type { ReceiverServers } from '~/utils/receiver/types/receivers';
 

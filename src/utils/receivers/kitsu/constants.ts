@@ -17,7 +17,7 @@ import type { KitsuMCIT } from './types/manifest';
 
 export const receiverInfo: ReceiverInfo<Receivers.KITSU> = {
   id: Receivers.KITSU,
-  icon: 'https://api.iconify.design/simple-icons:kitsu.svg?color=%23FFFFFF',
+  icon: '/icons/kitsu.svg',
   text: 'Kitsu',
   backgroundColour: 'bg-[#FF5B38]/60',
   borderColour: 'border-[#FF5B38]',

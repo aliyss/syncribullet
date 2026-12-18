@@ -1,5 +1,5 @@
 import { axiosCache } from '../axios/cache';
-import type { RequireAtLeastOne } from '../helpers/types';
+import type { RequireAtLeastOne } from '../helpers/generics';
 import { IDSources, type IDs } from '../receiver/types/id';
 import type { UserSettings } from '../receiver/types/user-settings/settings';
 import { createTVTimeHeaders } from '../receivers/tvtime/api/headers';
@@ -29,7 +29,7 @@ export async function getMappingIdsTVTimeIMDB(
     const response = await axiosCache(
       `${TVTIME_BASE_URL}?${fields.join('&')}`,
       {
-        id: `tvtime-mappings-${id}-${IDSources.IMDB}`,
+        id: `tvtime-mappings-${id}-${IDSources.IMDB}-${userSettings.auth?.access_token ?? ''}`,
         headers: createTVTimeHeaders(userSettings.auth),
         method: 'GET',
         cache: {

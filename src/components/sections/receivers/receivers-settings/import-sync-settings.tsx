@@ -71,17 +71,16 @@ export default component$<ReceiversImportSyncSettingsProps>(
 
     if (!currentReceiver.receiverInfo.importSync) {
       return (
-        <div class="p-6 w-full max-w-2xl rounded-xl border shadow-xl border-outline/20 flex flex-col">
-          <h2 class="w-full text-xl font-bold text-center md:text-xl">
-            {currentReceiver.receiverInfo.text}
-          </h2>
-          <div class="flex flex-col gap-6 pt-5 md:flex-row">
-            <div class="flex flex-col gap-4 w-full text-center">
-              <div class="flex flex-col gap-2 items-center pt-1 text-on-background">
-                <p>Import Sync is not available for this receiver.</p>
-              </div>
-            </div>
-          </div>
+        <div class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-outline/50 bg-surface-container-low/40 p-8 text-center">
+          <span class="grid h-12 w-12 place-items-center rounded-2xl bg-surface-container-high text-xl text-primary">
+            ↓
+          </span>
+          <p class="text-sm font-medium text-on-background">
+            Import Sync is not available for this receiver.
+          </p>
+          <p class="text-xs text-on-surface-variant">
+            Use a receiver that supports importing to move your library.
+          </p>
         </div>
       );
     }
